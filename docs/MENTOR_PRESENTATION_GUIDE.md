@@ -103,6 +103,12 @@ graph TB
 - **How it works**: Uses post-quantum cryptography (CRYSTALS-Kyber + Dilithium)
 - **Why it matters**: Even quantum computers can't break this encryption
 
+**🎯 DEMO SHOWCASE POINT**: *"Let me show you this in action..."*
+```bash
+# Run the PQC authentication demo
+python scripts/pqc_authentication_demo.py
+```
+
 #### Layer 2: AI-Powered Anomaly Detection 🤖
 - **What it does**: Analyzes each model update to detect attacks
 - **How it works**: Uses machine learning (Isolation Forest + SHAP explanations)
@@ -439,13 +445,138 @@ make dev-full
 docker-compose ps
 ```
 
-**2. Dashboard Tour (3 minutes)**
+**2. Post-Quantum Cryptography Demo (4 minutes)**
+```python
+# Interactive PQC demonstration
+python -c "
+from pq_security.manager import PQCryptoManager
+from pq_security.kyber import KyberKeyExchange
+from pq_security.dilithium import DilithiumSigner
+
+print('🔐 QUANTUM-SAFE CRYPTOGRAPHY DEMO')
+print('=' * 50)
+
+# Initialize PQ crypto components
+kyber = KyberKeyExchange(security_level=3)
+dilithium = DilithiumSigner(security_level=3)
+pq_manager = PQCryptoManager()
+
+print(f'Kyber Security Level: {kyber.security_level}')
+print(f'Dilithium Security Level: {dilithium.security_level}')
+print(f'Simulation Mode: {kyber.is_simulation_mode}')
+print()
+
+# 1. Key Generation Demo
+print('1. GENERATING QUANTUM-SAFE KEYPAIRS')
+print('-' * 40)
+public_key, private_key = pq_manager.generate_keypair()
+print(f'✅ Generated keypair')
+print(f'   Public key size: {len(public_key)} bytes')
+print(f'   Private key size: {len(private_key)} bytes')
+print()
+
+# 2. Digital Signature Demo
+print('2. QUANTUM-SAFE DIGITAL SIGNATURES')
+print('-' * 40)
+message = b'Federated learning model update from client_001'
+signature = pq_manager.sign(message, private_key)
+is_valid = pq_manager.verify(message, signature, public_key)
+print(f'✅ Message: {message.decode()}')
+print(f'✅ Signature size: {len(signature)} bytes')
+print(f'✅ Signature valid: {is_valid}')
+print()
+
+# 3. Key Exchange Demo
+print('3. QUANTUM-SAFE KEY EXCHANGE')
+print('-' * 40)
+# Client generates keypair
+client_public, client_private = kyber.generate_keypair()
+# Server encapsulates secret
+ciphertext, shared_secret1 = kyber.encapsulate(client_public)
+# Client decapsulates secret
+shared_secret2 = kyber.decapsulate(ciphertext, client_private)
+print(f'✅ Key exchange successful: {shared_secret1 == shared_secret2}')
+print(f'✅ Shared secret size: {len(shared_secret1)} bytes')
+print(f'✅ Ciphertext size: {len(ciphertext)} bytes')
+print()
+
+print('🛡️ ALL CRYPTOGRAPHIC OPERATIONS ARE QUANTUM-SAFE!')
+"
+```
+
+**3. Client Authentication Demo (3 minutes)**
+```python
+# Live authentication demonstration
+python -c "
+from auth.authentication_service import AuthenticationService
+from pq_security.manager import PQCryptoManager
+
+print('🔐 CLIENT AUTHENTICATION DEMO')
+print('=' * 50)
+
+# Initialize services
+auth_service = AuthenticationService()
+pq_crypto = PQCryptoManager()
+
+# Register clients
+print('1. REGISTERING CLIENTS')
+print('-' * 30)
+clients = ['hospital_a', 'research_lab', 'malicious_actor']
+
+for client_id in clients:
+    credentials = auth_service.register_client(client_id)
+    print(f'✅ Registered: {client_id}')
+    print(f'   Status: {credentials.status.value}')
+    print(f'   Expires: {credentials.expires_at.strftime(\"%Y-%m-%d\")}')
+
+print()
+print('2. AUTHENTICATION TESTING')
+print('-' * 30)
+
+# Test authentication
+test_message = b'model_update_round_001'
+
+for client_id in clients:
+    credentials = auth_service.get_client_credentials(client_id)
+    
+    # Sign message with client's private key
+    signature = pq_crypto.sign(test_message, credentials.private_key)
+    
+    # Authenticate
+    is_authenticated = auth_service.authenticate_client(
+        client_id, signature, test_message
+    )
+    
+    status = '✅ AUTHENTICATED' if is_authenticated else '❌ FAILED'
+    print(f'{status}: {client_id}')
+
+print()
+print('3. CREDENTIAL REVOCATION')
+print('-' * 30)
+
+# Revoke malicious client
+auth_service.revoke_client('malicious_actor')
+print('🚨 Revoked: malicious_actor')
+
+# Test authentication after revocation
+credentials = auth_service.get_client_credentials('malicious_actor')
+signature = pq_crypto.sign(test_message, credentials.private_key)
+is_authenticated = auth_service.authenticate_client(
+    'malicious_actor', signature, test_message
+)
+
+status = '✅ BLOCKED' if not is_authenticated else '❌ SECURITY BREACH'
+print(f'{status}: Authentication after revocation')
+"
+```
+
+**4. Dashboard Tour (2 minutes)**
 - Navigate to http://localhost:3000
 - Show real-time client map
 - Display security metrics
 - Demonstrate alert system
 
-**3. Attack Simulation (3 minutes)**
+**5. Attack Detection Demo (3 minutes)**
 ```python
 # Run attack simulation
 python demo_system_capabilities.py --scenario attack --verbose
@@ -453,11 +584,6 @@ python demo_system_capabilities.py --scenario attack --verbose
 - Show attack detection in real-time
 - Explain SHAP explanations
 - Demonstrate reputation degradation
-
-**4. Security Features (2 minutes)**
-- Show quantum-safe key generation
-- Demonstrate client authentication
-- Display monitoring dashboards
 
 ### Key Demo Points
 
@@ -522,6 +648,55 @@ python demo_system_capabilities.py --scenario attack --verbose
 - Production-ready implementation
 - Scalable and maintainable architecture
 - Future-proof design decisions
+
+---
+
+## 🎯 **Where to Showcase PQC Authentication**
+
+### **Best Showcase Moments:**
+
+#### **1. Part 2: How Our Solution Works (Layer 1 Explanation)**
+When you explain the 4-layer defense system, pause at Layer 1 and say:
+*"Let me show you exactly how this quantum-safe authentication works in practice..."*
+
+**Run:** `python scripts/pqc_authentication_demo.py`
+
+#### **2. Part 3: Technical Implementation (Code Examples)**
+After showing the technology stack, demonstrate the actual PQC code:
+*"Here's the actual post-quantum cryptography in action..."*
+
+**Show:** The key generation, signing, and verification process live
+
+#### **3. Part 9: Live Demo (Step 2)**
+This is your main PQC showcase moment - run the full interactive demo:
+*"Now I'll demonstrate why this system is quantum-safe..."*
+
+**Commands to use:**
+```bash
+# Quick demo (2 minutes)
+python scripts/pqc_authentication_demo.py --quiet
+
+# Interactive demo (5 minutes)
+python scripts/pqc_authentication_demo.py --interactive
+
+# Performance benchmarks
+python scripts/pqc_authentication_demo.py --benchmark
+```
+
+### **Key Points to Emphasize:**
+
+1. **"This is quantum-safe NOW"** - Not theoretical, actually implemented
+2. **"Real cryptographic operations"** - Show the actual key sizes and timings
+3. **"Future-proof security"** - Explain why this matters for long-term systems
+4. **"Production performance"** - Show the benchmarks prove it's practical
+
+### **Demo Script Talking Points:**
+
+- **Key Generation**: *"These 1,568-byte keys are quantum-resistant"*
+- **Digital Signatures**: *"Each signature is cryptographically bound to the client"*
+- **Key Exchange**: *"Shared secrets are established without revealing private keys"*
+- **Authentication**: *"Complete client lifecycle with revocation capabilities"*
+- **Attack Resistance**: *"Watch how it blocks every attack scenario"*
 
 ---
 
