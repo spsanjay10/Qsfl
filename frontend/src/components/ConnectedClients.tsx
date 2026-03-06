@@ -142,7 +142,7 @@ export default function ConnectedClients({ data }: ConnectedClientsProps) {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="max-h-96 overflow-y-auto scrollbar-thin space-y-2 pr-1">
             {clientEntries.map(([clientId, client]: [string, any]) => {
               const typeConfig = getTypeConfig(client.type)
               const TypeIcon = typeConfig.icon
@@ -150,120 +150,63 @@ export default function ConnectedClients({ data }: ConnectedClientsProps) {
               return (
                 <motion.div
                   key={clientId}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={cn(
-                    'relative rounded-xl border-2 p-4 cursor-pointer transition-all duration-200',
-                    typeConfig.borderColor,
-                    client.quarantined && 'opacity-60'
-                  )}
-                  style={{ background: 'rgba(255,255,255,0.04)' }}
-                  whileHover={{ y: -2, boxShadow: '0 8px 24px rgba(0,0,0,0.3)' }}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-all duration-200"
+                  style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)' }}
+                  whileHover={{ x: 3, background: 'rgba(255,255,255,0.07)' } as any}
                   onClick={() => handleClientClick(clientId, client)}
                 >
-                  {/* Status indicator */}
-                  <div className="absolute top-3 right-3">
-                    <div className={cn(
-                      'w-3 h-3 rounded-full',
-                      client.quarantined ? 'bg-red-500' :
-                        client.status === 'active' ? 'bg-green-500 animate-pulse' : 'bg-gray-400'
-                    )} />
+                  {/* Status dot */}
+                  <div className={`w-2 h-2 rounded-full flex-shrink-0 ${client.quarantined ? 'bg-red-500' :
+                      client.status === 'active' ? 'bg-green-500' : 'bg-slate-500'
+                    }`} />
+
+                  {/* Icon */}
+                  <div className={`p-1.5 rounded-lg flex-shrink-0 ${typeConfig.bgColor}`}>
+                    <TypeIcon className={`h-3.5 w-3.5 ${typeConfig.color}`} />
                   </div>
 
-                  {/* Client header */}
-                  <div className="flex items-start space-x-3 mb-3">
-                    <div className={cn('p-2 rounded-lg', typeConfig.bgColor)}>
-                      <TypeIcon className={cn('h-5 w-5', typeConfig.color)} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white truncate">
-                        {clientId}
-                      </h4>
-                      <p className={cn('text-xs font-medium', typeConfig.color)}>
-                        {typeConfig.label} Client
-                      </p>
-                    </div>
+                  {/* Name + location */}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-slate-200 truncate">{clientId}</p>
+                    <p className="text-xs text-slate-500 truncate">
+                      {client.location ? `${client.location.city}, ${client.location.country}` : 'Unknown'}
+                    </p>
                   </div>
 
-                  {/* Client metrics */}
-                  <div className="space-y-2 mb-4">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-gray-500 dark:text-gray-400">Reputation</span>
-                      <span className="font-medium text-gray-900 dark:text-white">
-                        {(client.reputation * 100).toFixed(1)}%
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-gray-500 dark:text-gray-400">Anomaly Score</span>
-                      <span className={cn(
-                        'font-medium',
-                        client.last_anomaly_score > 0.6 ? 'text-red-600 dark:text-red-400' :
-                          client.last_anomaly_score > 0.3 ? 'text-yellow-600 dark:text-yellow-400' :
-                            'text-green-600 dark:text-green-400'
-                      )}>
-                        {(client.last_anomaly_score * 100).toFixed(1)}%
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-gray-500 dark:text-gray-400">Updates</span>
-                      <span className="font-medium text-gray-900 dark:text-white">
-                        {client.updates_sent || 0}
-                      </span>
-                    </div>
-                  </div>
+                  {/* Type badge */}
+                  <span
+                    className="flex-shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full"
+                    style={{
+                      background: `${typeConfig.color.includes('green') ? 'rgba(34,197,94,0.12)' : typeConfig.color.includes('red') ? 'rgba(239,68,68,0.12)' : 'rgba(245,158,11,0.12)'}`,
+                      color: typeConfig.color.includes('green') ? '#4ade80' : typeConfig.color.includes('red') ? '#f87171' : '#fbbf24',
+                      border: `1px solid ${typeConfig.color.includes('green') ? 'rgba(34,197,94,0.3)' : typeConfig.color.includes('red') ? 'rgba(239,68,68,0.3)' : 'rgba(245,158,11,0.3)'}`,
+                    }}
+                  >
+                    {typeConfig.label}
+                  </span>
 
-                  {/* Location */}
-                  {client.location && (
-                    <div className="flex items-center text-xs text-gray-500 dark:text-gray-400 mb-3">
-                      <MapPinIcon className="h-3 w-3 mr-1" />
-                      <span>{client.location.city}, {client.location.country}</span>
-                    </div>
-                  )}
-
-                  {/* Capabilities */}
-                  {client.capabilities && client.capabilities.length > 0 && (
-                    <div className="flex items-center text-xs text-gray-500 dark:text-gray-400 mb-3">
-                      <ComputerDesktopIcon className="h-3 w-3 mr-1" />
-                      <span>{client.capabilities.length} capabilities</span>
-                    </div>
-                  )}
-
-                  {/* Status badges */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex space-x-1">
-                      {client.quarantined && (
-                        <span className="px-2 py-1 text-xs font-medium bg-red-100 dark:bg-red-900/20 text-red-800 dark:text-red-400 rounded-full">
-                          Quarantined
-                        </span>
+                  {/* Action buttons */}
+                  <div className="flex gap-1 flex-shrink-0" onClick={e => e.stopPropagation()}>
+                    <button
+                      onClick={(e) => handleToggleQuarantine(clientId, e)}
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-yellow-400 hover:bg-yellow-400/10 transition-all"
+                      title={client.quarantined ? 'Unquarantine' : 'Quarantine'}
+                    >
+                      {client.quarantined ? (
+                        <LockOpenIcon className="h-3.5 w-3.5" />
+                      ) : (
+                        <LockClosedIcon className="h-3.5 w-3.5" />
                       )}
-                    </div>
-
-                    {/* Action buttons */}
-                    <div className="flex space-x-1">
-                      <button
-                        onClick={(e) => handleToggleQuarantine(clientId, e)}
-                        className={cn(
-                          'p-1.5 rounded-md transition-colors',
-                          client.quarantined
-                            ? 'text-green-600 hover:bg-green-100 dark:hover:bg-green-900/20'
-                            : 'text-yellow-600 hover:bg-yellow-100 dark:hover:bg-yellow-900/20'
-                        )}
-                        title={client.quarantined ? 'Unquarantine' : 'Quarantine'}
-                      >
-                        {client.quarantined ? (
-                          <LockOpenIcon className="h-4 w-4" />
-                        ) : (
-                          <LockClosedIcon className="h-4 w-4" />
-                        )}
-                      </button>
-                      <button
-                        onClick={(e) => handleDeleteClient(clientId, e)}
-                        className="p-1.5 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/20 rounded-md transition-colors"
-                        title="Delete Client"
-                      >
-                        <TrashIcon className="h-4 w-4" />
-                      </button>
-                    </div>
+                    </button>
+                    <button
+                      onClick={(e) => handleDeleteClient(clientId, e)}
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-400/10 transition-all"
+                      title="Delete Client"
+                    >
+                      <TrashIcon className="h-3.5 w-3.5" />
+                    </button>
                   </div>
                 </motion.div>
               )
