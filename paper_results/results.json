@@ -1,0 +1,159 @@
+{
+  "metadata": {
+    "timestamp": "2026-01-27T22:37:00.764265",
+    "seed": 42,
+    "num_trials": 50
+  },
+  "detection": {
+    "label_flip": {
+      "attack_type": "label_flip",
+      "precision": 0.8928571428571429,
+      "recall": 1.0,
+      "f1_score": 0.9433962264150944,
+      "auc_roc": 1.0,
+      "accuracy": 0.94,
+      "false_positive_rate": 0.12,
+      "false_negative_rate": 0.0,
+      "num_samples": 100
+    },
+    "gradient_scale_5x": {
+      "attack_type": "gradient_scale_5x",
+      "precision": 0.8928571428571429,
+      "recall": 1.0,
+      "f1_score": 0.9433962264150944,
+      "auc_roc": 1.0,
+      "accuracy": 0.94,
+      "false_positive_rate": 0.12,
+      "false_negative_rate": 0.0,
+      "num_samples": 100
+    },
+    "gradient_scale_10x": {
+      "attack_type": "gradient_scale_10x",
+      "precision": 0.8928571428571429,
+      "recall": 1.0,
+      "f1_score": 0.9433962264150944,
+      "auc_roc": 1.0,
+      "accuracy": 0.94,
+      "false_positive_rate": 0.12,
+      "false_negative_rate": 0.0,
+      "num_samples": 100
+    },
+    "gradient_scale_100x": {
+      "attack_type": "gradient_scale_100x",
+      "precision": 0.8928571428571429,
+      "recall": 1.0,
+      "f1_score": 0.9433962264150944,
+      "auc_roc": 1.0,
+      "accuracy": 0.94,
+      "false_positive_rate": 0.12,
+      "false_negative_rate": 0.0,
+      "num_samples": 100
+    },
+    "sign_flip": {
+      "attack_type": "sign_flip",
+      "precision": 0.8928571428571429,
+      "recall": 1.0,
+      "f1_score": 0.9433962264150944,
+      "auc_roc": 1.0,
+      "accuracy": 0.94,
+      "false_positive_rate": 0.12,
+      "false_negative_rate": 0.0,
+      "num_samples": 100
+    },
+    "backdoor_overt": {
+      "attack_type": "backdoor_overt",
+      "precision": 0.8928571428571429,
+      "recall": 1.0,
+      "f1_score": 0.9433962264150944,
+      "auc_roc": 1.0,
+      "accuracy": 0.94,
+      "false_positive_rate": 0.12,
+      "false_negative_rate": 0.0,
+      "num_samples": 100
+    },
+    "backdoor_stealthy": {
+      "attack_type": "backdoor_stealthy",
+      "precision": 0.8928571428571429,
+      "recall": 1.0,
+      "f1_score": 0.9433962264150944,
+      "auc_roc": 1.0,
+      "accuracy": 0.94,
+      "false_positive_rate": 0.12,
+      "false_negative_rate": 0.0,
+      "num_samples": 100
+    }
+  },
+  "crypto_overhead": {
+    "kyber_keygen": {
+      "operation": "Kyber768 KeyGen",
+      "mean_time_ms": 0.04550599996946403,
+      "std_time_ms": 0.23188940601515992,
+      "size_bytes": 288,
+      "num_trials": 100
+    },
+    "kyber_encap": {
+      "operation": "Kyber768 Encapsulate",
+      "mean_time_ms": 0.15420400011862512,
+      "std_time_ms": 0.031044316545176136,
+      "size_bytes": 1088,
+      "num_trials": 100
+    },
+    "kyber_decap": {
+      "operation": "Kyber768 Decapsulate",
+      "mean_time_ms": 0.019988000076409662,
+      "std_time_ms": 0.010557095075672996,
+      "size_bytes": 0,
+      "num_trials": 100
+    },
+    "dilithium_keygen": {
+      "operation": "Dilithium3 KeyGen",
+      "mean_time_ms": 1.0955049998301547,
+      "std_time_ms": 0.24774663231297575,
+      "size_bytes": 4896,
+      "num_trials": 100
+    },
+    "dilithium_sign": {
+      "operation": "Dilithium3 Sign",
+      "mean_time_ms": 0.731997999791929,
+      "std_time_ms": 0.2093798306381351,
+      "size_bytes": 3382,
+      "num_trials": 100
+    },
+    "dilithium_verify": {
+      "operation": "Dilithium3 Verify",
+      "mean_time_ms": 0.057963000053860014,
+      "std_time_ms": 0.007050356804570164,
+      "size_bytes": 0,
+      "num_trials": 100
+    },
+    "total_per_round": {
+      "operation": "Total per round",
+      "mean_time_ms": 0.9641530000408238,
+      "std_time_ms": 0,
+      "size_bytes": 4470,
+      "num_trials": 100
+    }
+  },
+  "scalability": [
+    {
+      "model_params": "60",
+      "extraction_time_ms": 3.9074250002158806,
+      "feature_dim": 32
+    },
+    {
+      "model_params": "5500",
+      "extraction_time_ms": 4.53259000005346,
+      "feature_dim": 32
+    },
+    {
+      "model_params": "234752",
+      "extraction_time_ms": 28.103039999768953,
+      "feature_dim": 32
+    },
+    {
+      "model_params": "3803648",
+      "extraction_time_ms": 593.3117500001572,
+      "feature_dim": 32
+    }
+  ]
+}

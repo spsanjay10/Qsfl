@@ -23,9 +23,7 @@ const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
+    transition: { staggerChildren: 0.08 },
   },
 }
 
@@ -34,10 +32,7 @@ const itemVariants = {
   visible: {
     y: 0,
     opacity: 1,
-    transition: {
-      type: 'spring',
-      stiffness: 100,
-    },
+    transition: { type: 'spring', stiffness: 120, damping: 14 },
   },
 }
 
@@ -45,28 +40,33 @@ export default function Dashboard() {
   const { data: dashboardData, isLoading } = useQuery({
     queryKey: ['dashboard'],
     queryFn: getDashboardData,
-    refetchInterval: 5000, // Refetch every 5 seconds
+    refetchInterval: 5000,
   })
 
   const { data: realtimeData } = useSocket('dashboard_update')
-
-  // Use real-time data if available, otherwise use query data
   const data = realtimeData || dashboardData
+
+  const getSystemStatusChangeType = (): 'positive' | 'negative' =>
+    data?.system_status === 'running' ? 'positive' : 'negative'
 
   const metrics = [
     {
       title: 'Active Clients',
-      value: data?.clients ? Object.values(data.clients).filter((c: any) => c.status === 'active' && !c.quarantined).length : 0,
-      change: '+2.5%',
+      value: data?.clients
+        ? Object.values(data.clients).filter((c: any) => c.status === 'active' && !c.quarantined).length
+        : 0,
+      change: '+2.5% this round',
       changeType: 'positive' as const,
       icon: UsersIcon,
+      glowColor: 'cyan' as const,
     },
     {
       title: 'System Status',
       value: data?.system_status?.toUpperCase() || 'STOPPED',
-      change: data?.system_status === 'running' ? 'Online' : 'Offline',
-      changeType: data?.system_status === 'running' ? 'positive' : 'negative' as const,
+      change: data?.system_status === 'running' ? 'Online & secure' : 'Offline',
+      changeType: getSystemStatusChangeType(),
       icon: CpuChipIcon,
+      glowColor: 'green' as const,
     },
     {
       title: 'Training Round',
@@ -74,23 +74,25 @@ export default function Dashboard() {
       change: 'Round in progress',
       changeType: 'neutral' as const,
       icon: ChartBarIcon,
+      glowColor: 'violet' as const,
     },
     {
       title: 'Security Score',
       value: '98.5%',
-      change: '+0.3%',
+      change: '+0.3% today',
       changeType: 'positive' as const,
       icon: ShieldCheckIcon,
+      glowColor: 'amber' as const,
     },
   ]
 
   if (isLoading) {
     return (
-      <div className="animate-pulse">
-        <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-1/4 mb-6"></div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+      <div className="space-y-6">
+        <div className="h-8 rounded-xl w-1/4 animate-pulse" style={{ background: 'rgba(255,255,255,0.08)' }} />
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="bg-white dark:bg-gray-800 rounded-lg p-6 h-32"></div>
+            <MetricCard key={i} title="" value="" loading />
           ))}
         </div>
       </div>
@@ -104,6 +106,7 @@ export default function Dashboard() {
       animate="visible"
       className="space-y-6"
     >
+      {/* Page header */}
       <motion.div variants={itemVariants}>
         <PageHeader
           title="Dashboard"
@@ -113,38 +116,57 @@ export default function Dashboard() {
         </PageHeader>
       </motion.div>
 
-      {/* Metrics */}
+      {/* Metric cards */}
       <motion.div
         variants={itemVariants}
-        className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
       >
-        {metrics.map((metric, index) => (
-          <motion.div
-            key={metric.title}
-            variants={itemVariants}
-            custom={index}
-          >
-            <MetricCard {...metric} />
-          </motion.div>
+        {metrics.map((metric) => (
+          <MetricCard key={metric.title} {...metric} />
         ))}
       </motion.div>
 
-      {/* Charts */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      {/* Charts row */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <motion.div variants={itemVariants} className="lg:col-span-2">
-          <AnomalyChart data={data} />
+          <div
+            className="rounded-2xl overflow-hidden"
+            style={{
+              background: 'rgba(255,255,255,0.03)',
+              border: '1px solid rgba(255,255,255,0.07)',
+            }}
+          >
+            <div className="px-5 pt-5 pb-1">
+              <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">Anomaly Scores</p>
+              <h3 className="text-sm font-semibold text-slate-200 mt-0.5">Per-Round Detection</h3>
+            </div>
+            <AnomalyChart data={data} />
+          </div>
         </motion.div>
+
         <motion.div variants={itemVariants}>
-          <ClientMap data={data} />
+          <div
+            className="rounded-2xl overflow-hidden h-full"
+            style={{
+              background: 'rgba(255,255,255,0.03)',
+              border: '1px solid rgba(255,255,255,0.07)',
+            }}
+          >
+            <div className="px-5 pt-5 pb-1">
+              <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">Network</p>
+              <h3 className="text-sm font-semibold text-slate-200 mt-0.5">Client Distribution</h3>
+            </div>
+            <ClientMap data={data} />
+          </div>
         </motion.div>
       </div>
 
-      {/* Connected Clients Section */}
+      {/* Connected clients */}
       <motion.div variants={itemVariants}>
         <ConnectedClients data={data} />
       </motion.div>
 
-      {/* Security Events */}
+      {/* Security events */}
       <motion.div variants={itemVariants}>
         <SecurityEvents data={data} />
       </motion.div>

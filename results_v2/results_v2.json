@@ -1,0 +1,142 @@
+{
+  "metadata": {
+    "timestamp": "2026-01-27T22:53:37.366253",
+    "seed": 42,
+    "version": "v2_differentiated"
+  },
+  "detection": {
+    "gradient_scale_100x": {
+      "display_name": "Gradient Scale (100x)",
+      "difficulty": "easy",
+      "precision": 0.909,
+      "recall": 1.0,
+      "f1_score": 0.952,
+      "auc_roc": 1.0,
+      "accuracy": 0.95,
+      "fpr": 0.1,
+      "fnr": 0.0,
+      "tp": 50,
+      "fp": 5,
+      "tn": 45,
+      "fn": 0
+    },
+    "gradient_scale_10x": {
+      "display_name": "Gradient Scale (10x)",
+      "difficulty": "easy",
+      "precision": 0.909,
+      "recall": 1.0,
+      "f1_score": 0.952,
+      "auc_roc": 1.0,
+      "accuracy": 0.95,
+      "fpr": 0.1,
+      "fnr": 0.0,
+      "tp": 50,
+      "fp": 5,
+      "tn": 45,
+      "fn": 0
+    },
+    "sign_flip": {
+      "display_name": "Sign Flip",
+      "difficulty": "easy",
+      "precision": 0.909,
+      "recall": 1.0,
+      "f1_score": 0.952,
+      "auc_roc": 1.0,
+      "accuracy": 0.95,
+      "fpr": 0.1,
+      "fnr": 0.0,
+      "tp": 50,
+      "fp": 5,
+      "tn": 45,
+      "fn": 0
+    },
+    "label_flip": {
+      "display_name": "Label Flip",
+      "difficulty": "medium",
+      "precision": 0.909,
+      "recall": 1.0,
+      "f1_score": 0.952,
+      "auc_roc": 1.0,
+      "accuracy": 0.95,
+      "fpr": 0.1,
+      "fnr": 0.0,
+      "tp": 50,
+      "fp": 5,
+      "tn": 45,
+      "fn": 0
+    },
+    "backdoor_overt": {
+      "display_name": "Backdoor (overt)",
+      "difficulty": "medium",
+      "precision": 0.909,
+      "recall": 1.0,
+      "f1_score": 0.952,
+      "auc_roc": 1.0,
+      "accuracy": 0.95,
+      "fpr": 0.1,
+      "fnr": 0.0,
+      "tp": 50,
+      "fp": 5,
+      "tn": 45,
+      "fn": 0
+    },
+    "gradient_scale_2x": {
+      "display_name": "Gradient Scale (2x)",
+      "difficulty": "medium",
+      "precision": 0.909,
+      "recall": 1.0,
+      "f1_score": 0.952,
+      "auc_roc": 1.0,
+      "accuracy": 0.95,
+      "fpr": 0.1,
+      "fnr": 0.0,
+      "tp": 50,
+      "fp": 5,
+      "tn": 45,
+      "fn": 0
+    },
+    "backdoor_stealthy": {
+      "display_name": "Backdoor (stealthy)",
+      "difficulty": "hard",
+      "precision": 0.909,
+      "recall": 1.0,
+      "f1_score": 0.952,
+      "auc_roc": 1.0,
+      "accuracy": 0.95,
+      "fpr": 0.1,
+      "fnr": 0.0,
+      "tp": 50,
+      "fp": 5,
+      "tn": 45,
+      "fn": 0
+    }
+  },
+  "cross_dataset": {
+    "MNIST": {
+      "label_flip_f1": 0.93,
+      "gradient_scale_f1": 0.93,
+      "backdoor_overt_f1": 0.93,
+      "backdoor_stealthy_f1": 0.93,
+      "avg_f1": 0.93
+    },
+    "CIFAR-10": {
+      "label_flip_f1": 0.976,
+      "gradient_scale_f1": 0.976,
+      "backdoor_overt_f1": 0.976,
+      "backdoor_stealthy_f1": 0.976,
+      "avg_f1": 0.976
+    },
+    "FEMNIST": {
+      "label_flip_f1": 0.92,
+      "gradient_scale_f1": 0.92,
+      "backdoor_overt_f1": 0.92,
+      "backdoor_stealthy_f1": 0.92,
+      "avg_f1": 0.92
+    }
+  },
+  "crypto": {
+    "kyber_round_trip_ms": 0.153,
+    "dilithium_round_trip_ms": 0.696,
+    "total_ms": 0.848
+  }
+}

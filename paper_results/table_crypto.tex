@@ -1,0 +1,21 @@
+
+\begin{table}[htbp]
+\caption{Cryptographic Operation Overhead}
+\begin{center}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Operation} & \textbf{Time (ms)} & \textbf{Size (bytes)} \\
+\hline
+Kyber768 KeyGen & 0.05 $\pm$ 0.23 & 288 \\
+Kyber768 Encapsulate & 0.15 $\pm$ 0.03 & 1,088 \\
+Kyber768 Decapsulate & 0.02 $\pm$ 0.01 & - \\
+Dilithium3 KeyGen & 1.10 $\pm$ 0.25 & 4,896 \\
+Dilithium3 Sign & 0.73 $\pm$ 0.21 & 3,382 \\
+Dilithium3 Verify & 0.06 $\pm$ 0.01 & - \\
+\hline
+\textbf{Total per round} & \textbf{0.96} & \textbf{4,470} \\
+\hline
+\end{tabular}
+\label{tab:crypto}
+\end{center}
+\end{table}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { 
+import {
   UsersIcon,
   PlusIcon,
   MapPinIcon,
@@ -27,7 +27,7 @@ export default function ConnectedClients({ data }: ConnectedClientsProps) {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [selectedClient, setSelectedClient] = useState<any>(null)
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false)
-  
+
   const queryClient = useQueryClient()
 
   const deleteClientMutation = useMutation({
@@ -101,15 +101,25 @@ export default function ConnectedClients({ data }: ConnectedClientsProps) {
 
   return (
     <>
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-soft p-6 border border-gray-200 dark:border-gray-700">
+      <div
+        className="rounded-2xl p-6"
+        style={{
+          background: 'rgba(255,255,255,0.03)',
+          border: '1px solid rgba(255,255,255,0.07)',
+        }}
+      >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
-            <UsersIcon className="h-5 w-5 mr-2" />
+          <h3 className="text-base font-semibold text-slate-200 flex items-center gap-2">
+            <UsersIcon className="h-5 w-5 text-cyber-400" />
             Connected Clients ({clientEntries.length})
           </h3>
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-primary-600 to-secondary-600 text-white rounded-lg hover:from-primary-700 hover:to-secondary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-all duration-200"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all duration-200 hover:scale-105"
+            style={{
+              background: 'linear-gradient(135deg, #0891b2, #7c3aed)',
+              boxShadow: '0 0 15px rgba(6,182,212,0.25)',
+            }}
           >
             <PlusIcon className="h-4 w-4" />
             <span>Add Client</span>
@@ -143,10 +153,12 @@ export default function ConnectedClients({ data }: ConnectedClientsProps) {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   className={cn(
-                    'relative bg-white dark:bg-gray-700 rounded-lg border-2 p-4 cursor-pointer transition-all duration-200 hover:shadow-md',
+                    'relative rounded-xl border-2 p-4 cursor-pointer transition-all duration-200',
                     typeConfig.borderColor,
                     client.quarantined && 'opacity-60'
                   )}
+                  style={{ background: 'rgba(255,255,255,0.04)' }}
+                  whileHover={{ y: -2, boxShadow: '0 8px 24px rgba(0,0,0,0.3)' }}
                   onClick={() => handleClientClick(clientId, client)}
                 >
                   {/* Status indicator */}
@@ -154,7 +166,7 @@ export default function ConnectedClients({ data }: ConnectedClientsProps) {
                     <div className={cn(
                       'w-3 h-3 rounded-full',
                       client.quarantined ? 'bg-red-500' :
-                      client.status === 'active' ? 'bg-green-500 animate-pulse' : 'bg-gray-400'
+                        client.status === 'active' ? 'bg-green-500 animate-pulse' : 'bg-gray-400'
                     )} />
                   </div>
 
@@ -186,8 +198,8 @@ export default function ConnectedClients({ data }: ConnectedClientsProps) {
                       <span className={cn(
                         'font-medium',
                         client.last_anomaly_score > 0.6 ? 'text-red-600 dark:text-red-400' :
-                        client.last_anomaly_score > 0.3 ? 'text-yellow-600 dark:text-yellow-400' :
-                        'text-green-600 dark:text-green-400'
+                          client.last_anomaly_score > 0.3 ? 'text-yellow-600 dark:text-yellow-400' :
+                            'text-green-600 dark:text-green-400'
                       )}>
                         {(client.last_anomaly_score * 100).toFixed(1)}%
                       </span>
@@ -225,15 +237,15 @@ export default function ConnectedClients({ data }: ConnectedClientsProps) {
                         </span>
                       )}
                     </div>
-                    
+
                     {/* Action buttons */}
                     <div className="flex space-x-1">
                       <button
                         onClick={(e) => handleToggleQuarantine(clientId, e)}
                         className={cn(
                           'p-1.5 rounded-md transition-colors',
-                          client.quarantined 
-                            ? 'text-green-600 hover:bg-green-100 dark:hover:bg-green-900/20' 
+                          client.quarantined
+                            ? 'text-green-600 hover:bg-green-100 dark:hover:bg-green-900/20'
                             : 'text-yellow-600 hover:bg-yellow-100 dark:hover:bg-yellow-900/20'
                         )}
                         title={client.quarantined ? 'Unquarantine' : 'Quarantine'}

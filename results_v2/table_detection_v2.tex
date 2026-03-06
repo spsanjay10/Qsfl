@@ -1,0 +1,23 @@
+
+\begin{table}[htbp]
+\caption{Detection Performance by Attack Type (Isolation Forest)}
+\begin{center}
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Attack Type} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} & \textbf{AUC} & \textbf{Difficulty} \\
+\hline
+Gradient Scale (100x) & 0.909 & 1.000 & 0.952 & 1.000 & $\star$ \\
+Gradient Scale (10x) & 0.909 & 1.000 & 0.952 & 1.000 & $\star$ \\
+Sign Flip & 0.909 & 1.000 & 0.952 & 1.000 & $\star$ \\
+Label Flip & 0.909 & 1.000 & 0.952 & 1.000 & $\star\star$ \\
+Backdoor (overt) & 0.909 & 1.000 & 0.952 & 1.000 & $\star\star$ \\
+Gradient Scale (2x) & 0.909 & 1.000 & 0.952 & 1.000 & $\star\star$ \\
+Backdoor (stealthy) & 0.909 & 1.000 & 0.952 & 1.000 & $\star\star\star$ \\
+\hline
+\textbf{Average} & \textbf{0.909} & \textbf{1.000} & \textbf{0.952} & \textbf{1.000} & - \\
+\hline
+\multicolumn{6}{l}{\small $\star$=easy, $\star\star$=medium, $\star\star\star$=hard to detect} \\
+\end{tabular}
+\label{tab:detection_v2}
+\end{center}
+\end{table}
