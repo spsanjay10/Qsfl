@@ -1,4 +1,6 @@
 import { motion } from 'framer-motion'
+import { Fragment } from 'react'
+import { Menu, Transition } from '@headlessui/react'
 import {
   EyeIcon,
   TrashIcon,
@@ -7,10 +9,8 @@ import {
   ExclamationTriangleIcon,
   SignalIcon,
   ClockIcon,
+  EllipsisVerticalIcon,
 } from '@heroicons/react/24/outline'
-import { Menu, Transition } from '@headlessui/react'
-import { Fragment } from 'react'
-import { EllipsisVerticalIcon } from '@heroicons/react/24/solid'
 
 import { cn } from '@/utils/cn'
 import { useAuth } from '@/hooks/useAuth'
@@ -22,91 +22,97 @@ interface ClientCardProps {
   onDelete: () => void
 }
 
+const TYPE_CONFIGS = {
+  honest: {
+    label: 'Honest',
+    icon: ShieldCheckIcon,
+    iconColor: '#4ade80',
+    iconBg: 'rgba(34,197,94,0.12)',
+    borderColor: 'rgba(34,197,94,0.25)',
+    glowColor: 'rgba(34,197,94,0.12)',
+    badgeBg: 'rgba(34,197,94,0.1)',
+    badgeBorder: 'rgba(34,197,94,0.3)',
+    badgeText: '#4ade80',
+  },
+  suspicious: {
+    label: 'Suspicious',
+    icon: ExclamationTriangleIcon,
+    iconColor: '#fbbf24',
+    iconBg: 'rgba(245,158,11,0.12)',
+    borderColor: 'rgba(245,158,11,0.3)',
+    glowColor: 'rgba(245,158,11,0.08)',
+    badgeBg: 'rgba(245,158,11,0.1)',
+    badgeBorder: 'rgba(245,158,11,0.35)',
+    badgeText: '#fbbf24',
+  },
+  malicious: {
+    label: 'Malicious',
+    icon: ExclamationTriangleIcon,
+    iconColor: '#f87171',
+    iconBg: 'rgba(239,68,68,0.12)',
+    borderColor: 'rgba(239,68,68,0.3)',
+    glowColor: 'rgba(239,68,68,0.08)',
+    badgeBg: 'rgba(239,68,68,0.1)',
+    badgeBorder: 'rgba(239,68,68,0.35)',
+    badgeText: '#f87171',
+  },
+}
+
+const formatLastSeen = (lastUpdate: string | null) => {
+  if (!lastUpdate) return 'Never'
+  const diffMs = Date.now() - new Date(lastUpdate).getTime()
+  const mins = Math.floor(diffMs / 60000)
+  if (mins < 1) return 'Just now'
+  if (mins < 60) return `${mins}m ago`
+  if (mins < 1440) return `${Math.floor(mins / 60)}h ago`
+  return `${Math.floor(mins / 1440)}d ago`
+}
+
 export default function ClientCard({ clientId, client, onView, onDelete }: ClientCardProps) {
   const { user } = useAuth()
   const canDelete = user?.permissions.includes('admin') || user?.permissions.includes('manage_clients')
 
-  const getTypeConfig = (type: string) => {
-    const configs = {
-      honest: {
-        color: 'text-green-600 dark:text-green-400',
-        bgColor: 'bg-green-100 dark:bg-green-900',
-        borderColor: 'border-green-200 dark:border-green-700',
-        icon: ShieldCheckIcon,
-        label: 'Honest',
-      },
-      suspicious: {
-        color: 'text-yellow-600 dark:text-yellow-400',
-        bgColor: 'bg-yellow-100 dark:bg-yellow-900',
-        borderColor: 'border-yellow-200 dark:border-yellow-700',
-        icon: ExclamationTriangleIcon,
-        label: 'Suspicious',
-      },
-      malicious: {
-        color: 'text-red-600 dark:text-red-400',
-        bgColor: 'bg-red-100 dark:bg-red-900',
-        borderColor: 'border-red-200 dark:border-red-700',
-        icon: ExclamationTriangleIcon,
-        label: 'Malicious',
-      },
-    }
-    return configs[type as keyof typeof configs] || configs.honest
-  }
+  const cfg = TYPE_CONFIGS[client.type as keyof typeof TYPE_CONFIGS] || TYPE_CONFIGS.honest
+  const TypeIcon = cfg.icon
 
-  const typeConfig = getTypeConfig(client.type)
-  const TypeIcon = typeConfig.icon
-
-  const getStatusColor = (status: string, quarantined: boolean) => {
-    if (quarantined) return 'text-orange-600 dark:text-orange-400'
-    if (status === 'active') return 'text-green-600 dark:text-green-400'
-    return 'text-gray-600 dark:text-gray-400'
-  }
-
-  const getReputationColor = (reputation: number) => {
-    if (reputation >= 0.8) return 'text-green-600 dark:text-green-400'
-    if (reputation >= 0.5) return 'text-yellow-600 dark:text-yellow-400'
-    return 'text-red-600 dark:text-red-400'
-  }
-
-  const formatLastSeen = (lastUpdate: string | null) => {
-    if (!lastUpdate) return 'Never'
-    const date = new Date(lastUpdate)
-    const now = new Date()
-    const diffMs = now.getTime() - date.getTime()
-    const diffMins = Math.floor(diffMs / 60000)
-    
-    if (diffMins < 1) return 'Just now'
-    if (diffMins < 60) return `${diffMins}m ago`
-    if (diffMins < 1440) return `${Math.floor(diffMins / 60)}h ago`
-    return `${Math.floor(diffMins / 1440)}d ago`
-  }
+  const reputationColor = client.reputation >= 0.8 ? '#4ade80' : client.reputation >= 0.5 ? '#fbbf24' : '#f87171'
+  const anomalyColor = client.last_anomaly_score <= 0.3 ? '#4ade80' : client.last_anomaly_score <= 0.6 ? '#fbbf24' : '#f87171'
 
   return (
     <motion.div
-      whileHover={{ y: -2 }}
-      className={cn(
-        'bg-white dark:bg-gray-800 rounded-xl shadow-soft hover:shadow-medium transition-all duration-200 border-l-4 overflow-hidden',
-        typeConfig.borderColor,
-        client.quarantined && 'ring-2 ring-orange-200 dark:ring-orange-800'
-      )}
+      whileHover={{ y: -3, boxShadow: `0 12px 40px rgba(0,0,0,0.5), 0 0 20px ${cfg.glowColor}` }}
+      transition={{ duration: 0.2 }}
+      className="relative rounded-2xl overflow-hidden cursor-pointer"
+      style={{
+        background: 'rgba(255,255,255,0.03)',
+        border: `1px solid ${cfg.borderColor}`,
+        borderLeft: `3px solid ${cfg.iconColor}`,
+      }}
+      onClick={onView}
     >
-      <div className="p-6">
-        {/* Header */}
+      {/* Top shimmer accent */}
+      <div className="absolute top-0 left-0 right-0 h-px"
+        style={{ background: `linear-gradient(90deg, ${cfg.iconColor}80, transparent)` }} />
+
+      <div className="p-5">
+        {/* Header row */}
         <div className="flex items-start justify-between mb-4">
-          <div className="flex items-center space-x-3">
-            <div className={cn('p-2 rounded-lg', typeConfig.bgColor)}>
-              <TypeIcon className={cn('h-5 w-5', typeConfig.color)} />
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl" style={{ background: cfg.iconBg }}>
+              <TypeIcon className="h-5 w-5" style={{ color: cfg.iconColor }} />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white truncate">
-                {clientId}
-              </h3>
-              <div className="flex items-center space-x-2">
-                <span className={cn('text-sm font-medium', typeConfig.color)}>
-                  {typeConfig.label}
+              <h3 className="text-sm font-semibold text-slate-100 truncate max-w-[140px]">{clientId}</h3>
+              <div className="flex items-center gap-2 mt-0.5">
+                <span
+                  className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                  style={{ background: cfg.badgeBg, border: `1px solid ${cfg.badgeBorder}`, color: cfg.badgeText }}
+                >
+                  {cfg.label}
                 </span>
                 {client.quarantined && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200">
+                  <span className="text-xs font-medium px-2 py-0.5 rounded-full"
+                    style={{ background: 'rgba(249,115,22,0.12)', border: '1px solid rgba(249,115,22,0.3)', color: '#fb923c' }}>
                     Quarantined
                   </span>
                 )}
@@ -114,154 +120,109 @@ export default function ClientCard({ clientId, client, onView, onDelete }: Clien
             </div>
           </div>
 
-          {/* Actions Menu */}
-          <Menu as="div" className="relative">
-            <Menu.Button className="p-2 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-              <EllipsisVerticalIcon className="h-5 w-5" />
-            </Menu.Button>
-            <Transition
-              as={Fragment}
-              enter="transition ease-out duration-100"
-              enterFrom="transform opacity-0 scale-95"
-              enterTo="transform opacity-100 scale-100"
-              leave="transition ease-in duration-75"
-              leaveFrom="transform opacity-100 scale-100"
-              leaveTo="transform opacity-0 scale-95"
-            >
-              <Menu.Items className="absolute right-0 z-10 mt-2 w-48 origin-top-right rounded-lg bg-white dark:bg-gray-700 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                <div className="py-1">
+          {/* Status dot + menu */}
+          <div className="flex items-center gap-2">
+            <div className={cn(
+              'w-2 h-2 rounded-full',
+              client.quarantined ? 'bg-orange-400' : client.status === 'active' ? 'bg-green-400 animate-pulse' : 'bg-slate-500'
+            )} />
+            <Menu as="div" className="relative" onClick={e => e.stopPropagation()}>
+              <Menu.Button className="p-1 rounded-lg text-slate-500 hover:text-slate-300 hover:bg-white/5 transition-colors">
+                <EllipsisVerticalIcon className="h-4 w-4" />
+              </Menu.Button>
+              <Transition as={Fragment}
+                enter="transition ease-out duration-100" enterFrom="opacity-0 scale-95" enterTo="opacity-100 scale-100"
+                leave="transition ease-in duration-75" leaveFrom="opacity-100 scale-100" leaveTo="opacity-0 scale-95"
+              >
+                <Menu.Items className="absolute right-0 z-20 mt-1 w-44 origin-top-right rounded-xl py-1.5 focus:outline-none"
+                  style={{ background: '#0d1424', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 20px 50px rgba(0,0,0,0.5)' }}
+                >
                   <Menu.Item>
                     {({ active }) => (
-                      <button
-                        onClick={onView}
-                        className={cn(
-                          'flex items-center w-full px-4 py-2 text-sm',
-                          active ? 'bg-gray-100 dark:bg-gray-600 text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-200'
-                        )}
-                      >
-                        <EyeIcon className="h-4 w-4 mr-3" />
-                        View Details
+                      <button onClick={onView}
+                        className={cn('flex items-center w-full px-3 py-2 text-sm gap-2 transition-colors', active ? 'text-white bg-white/5' : 'text-slate-400')}>
+                        <EyeIcon className="h-4 w-4" /> View Details
                       </button>
                     )}
                   </Menu.Item>
                   {canDelete && (
                     <Menu.Item>
                       {({ active }) => (
-                        <button
-                          onClick={onDelete}
-                          className={cn(
-                            'flex items-center w-full px-4 py-2 text-sm',
-                            active ? 'bg-red-100 dark:bg-red-900 text-red-900 dark:text-red-100' : 'text-red-700 dark:text-red-400'
-                          )}
-                        >
-                          <TrashIcon className="h-4 w-4 mr-3" />
-                          Delete Client
+                        <button onClick={onDelete}
+                          className={cn('flex items-center w-full px-3 py-2 text-sm gap-2 transition-colors', active ? 'text-red-300 bg-red-500/10' : 'text-red-400')}>
+                          <TrashIcon className="h-4 w-4" /> Delete
                         </button>
                       )}
                     </Menu.Item>
                   )}
-                </div>
-              </Menu.Items>
-            </Transition>
-          </Menu>
+                </Menu.Items>
+              </Transition>
+            </Menu>
+          </div>
         </div>
 
         {/* Location */}
         {client.location && (
-          <div className="flex items-center text-sm text-gray-600 dark:text-gray-400 mb-3">
-            <MapPinIcon className="h-4 w-4 mr-2" />
+          <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-4">
+            <MapPinIcon className="h-3.5 w-3.5" />
             <span>{client.location.city}, {client.location.country}</span>
           </div>
         )}
 
-        {/* Metrics */}
-        <div className="grid grid-cols-2 gap-4 mb-4">
+        {/* Progress bars */}
+        <div className="space-y-3 mb-4">
+          {/* Reputation */}
           <div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Reputation</p>
-            <div className="flex items-center space-x-2">
-              <div className="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                <div
-                  className={cn(
-                    'h-2 rounded-full transition-all duration-300',
-                    client.reputation >= 0.8 ? 'bg-green-500' :
-                    client.reputation >= 0.5 ? 'bg-yellow-500' : 'bg-red-500'
-                  )}
-                  style={{ width: `${client.reputation * 100}%` }}
-                />
-              </div>
-              <span className={cn('text-sm font-medium', getReputationColor(client.reputation))}>
+            <div className="flex justify-between text-xs mb-1">
+              <span className="text-slate-500">Reputation</span>
+              <span className="font-semibold" style={{ color: reputationColor }}>
                 {(client.reputation * 100).toFixed(0)}%
               </span>
             </div>
+            <div className="h-1.5 rounded-full" style={{ background: 'rgba(255,255,255,0.07)' }}>
+              <div className="h-1.5 rounded-full transition-all duration-500"
+                style={{ width: `${client.reputation * 100}%`, background: reputationColor, boxShadow: `0 0 6px ${reputationColor}60` }} />
+            </div>
           </div>
-
+          {/* Anomaly */}
           <div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Anomaly Score</p>
-            <div className="flex items-center space-x-2">
-              <div className="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                <div
-                  className={cn(
-                    'h-2 rounded-full transition-all duration-300',
-                    client.last_anomaly_score <= 0.3 ? 'bg-green-500' :
-                    client.last_anomaly_score <= 0.6 ? 'bg-yellow-500' : 'bg-red-500'
-                  )}
-                  style={{ width: `${client.last_anomaly_score * 100}%` }}
-                />
-              </div>
-              <span className={cn(
-                'text-sm font-medium',
-                client.last_anomaly_score <= 0.3 ? 'text-green-600 dark:text-green-400' :
-                client.last_anomaly_score <= 0.6 ? 'text-yellow-600 dark:text-yellow-400' : 'text-red-600 dark:text-red-400'
-              )}>
+            <div className="flex justify-between text-xs mb-1">
+              <span className="text-slate-500">Anomaly Score</span>
+              <span className="font-semibold" style={{ color: anomalyColor }}>
                 {(client.last_anomaly_score * 100).toFixed(0)}%
               </span>
             </div>
+            <div className="h-1.5 rounded-full" style={{ background: 'rgba(255,255,255,0.07)' }}>
+              <div className="h-1.5 rounded-full transition-all duration-500"
+                style={{ width: `${client.last_anomaly_score * 100}%`, background: anomalyColor, boxShadow: `0 0 6px ${anomalyColor}60` }} />
+            </div>
           </div>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-4 text-center">
-          <div>
-            <p className="text-lg font-semibold text-gray-900 dark:text-white">
-              {client.updates_sent || 0}
-            </p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Updates</p>
-          </div>
-          <div>
-            <p className="text-lg font-semibold text-gray-900 dark:text-white">
-              {client.model_accuracy ? `${(client.model_accuracy * 100).toFixed(1)}%` : 'N/A'}
-            </p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Accuracy</p>
-          </div>
-          <div>
-            <div className="flex items-center justify-center space-x-1">
-              <div className={cn(
-                'w-2 h-2 rounded-full',
-                client.quarantined ? 'bg-orange-500 animate-pulse' :
-                client.status === 'active' ? 'bg-green-500 animate-pulse' : 'bg-gray-400'
-              )} />
-              <span className={cn(
-                'text-xs font-medium',
-                getStatusColor(client.status, client.quarantined)
-              )}>
-                {client.quarantined ? 'Quarantined' : client.status === 'active' ? 'Online' : 'Offline'}
-              </span>
+        {/* Stats row */}
+        <div className="grid grid-cols-3 gap-2 text-center mb-4">
+          {[
+            { label: 'Updates', value: client.updates_sent || 0 },
+            { label: 'Accuracy', value: client.model_accuracy ? `${(client.model_accuracy * 100).toFixed(1)}%` : 'N/A' },
+            { label: 'Round', value: client.last_round || 0 },
+          ].map(stat => (
+            <div key={stat.label} className="rounded-lg py-2" style={{ background: 'rgba(255,255,255,0.03)' }}>
+              <p className="text-sm font-bold text-slate-200">{stat.value}</p>
+              <p className="text-[10px] text-slate-500 mt-0.5">{stat.label}</p>
             </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Status</p>
-          </div>
+          ))}
         </div>
 
-        {/* Last Seen */}
-        <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
-            <div className="flex items-center">
-              <ClockIcon className="h-3 w-3 mr-1" />
-              <span>Last seen: {formatLastSeen(client.last_update)}</span>
-            </div>
-            <div className="flex items-center">
-              <SignalIcon className="h-3 w-3 mr-1" />
-              <span>Round {client.last_round || 0}</span>
-            </div>
+        {/* Footer */}
+        <div className="pt-3 flex items-center justify-between text-xs text-slate-600"
+          style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+          <div className="flex items-center gap-1">
+            <ClockIcon className="h-3 w-3" />
+            <span>Last seen {formatLastSeen(client.last_update)}</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <SignalIcon className="h-3 w-3" />
+            <span>Round {client.last_round || 0}</span>
           </div>
         </div>
       </div>

@@ -1,7 +1,6 @@
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion'
 import { useEffect } from 'react'
 import { ArrowUpIcon, ArrowDownIcon } from '@heroicons/react/24/solid'
-import { cn } from '@/utils/cn'
 
 interface MetricCardProps {
   title: string

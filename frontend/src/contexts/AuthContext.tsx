@@ -65,13 +65,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
       try {
         const storedUser = localStorage.getItem('qsfl_user')
         const storedToken = localStorage.getItem('qsfl_token')
-        
+
         if (storedUser && storedToken) {
           const userData = JSON.parse(storedUser)
           // Verify token is still valid (in real app, check with server)
           const tokenData = JSON.parse(atob(storedToken.split('.')[1]))
           const isExpired = tokenData.exp * 1000 < Date.now()
-          
+
           if (!isExpired) {
             setUser(userData)
           } else {
@@ -94,47 +94,60 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const login = async (email: string, password: string, rememberMe = false) => {
     setIsLoading(true)
-    
+
     try {
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 1000))
-      
-      // Find user in demo database
-      const demoUser = DEMO_USERS.find(u => u.email === email && u.password === password)
-      
-      if (!demoUser) {
-        throw new Error('Invalid credentials')
+      // Simulate minimum latency for UX
+      await new Promise(resolve => setTimeout(resolve, 600))
+
+      let userData: User
+      let token: string
+
+      // ─── Try backend first ───
+      try {
+        const res = await fetch(
+          `${(import.meta as any).env?.VITE_API_URL || 'http://localhost:5000'}/api/login`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password }),
+            signal: AbortSignal.timeout(4000),
+          }
+        )
+        if (res.ok) {
+          const backendData = await res.json()
+          userData = backendData.user
+          token = backendData.token
+        } else {
+          throw new Error('Backend rejected credentials')
+        }
+      } catch {
+        // ─── Fallback: local demo users ───
+        const demoUser = DEMO_USERS.find(u => u.email === email && u.password === password)
+        if (!demoUser) throw new Error('Invalid credentials')
+
+        const { password: _, ...rest } = demoUser
+        userData = rest
+
+        const tokenPayload = {
+          userId: userData.id,
+          email: userData.email,
+          role: userData.role,
+          exp: Math.floor(Date.now() / 1000) + (rememberMe ? 30 * 24 * 60 * 60 : 24 * 60 * 60),
+        }
+        token = `header.${btoa(JSON.stringify(tokenPayload))}.signature`
       }
 
-      // Create user object (exclude password)
-      const { password: _, ...userWithoutPassword } = demoUser
-      const userData: User = userWithoutPassword
-
-      // Create mock JWT token
-      const tokenPayload = {
-        userId: userData.id,
-        email: userData.email,
-        role: userData.role,
-        exp: Math.floor(Date.now() / 1000) + (rememberMe ? 30 * 24 * 60 * 60 : 24 * 60 * 60), // 30 days or 1 day
-      }
-      
-      const mockToken = `header.${btoa(JSON.stringify(tokenPayload))}.signature`
-
-      // Store authentication data
       localStorage.setItem('qsfl_user', JSON.stringify(userData))
-      localStorage.setItem('qsfl_token', mockToken)
-      
+      localStorage.setItem('qsfl_token', token)
       setUser(userData)
-      
-      // Welcome message based on role
-      const welcomeMessages = {
+
+      const welcomeMessages: Record<string, string> = {
         'Administrator': 'Welcome back! You have full system access.',
         'Security Analyst': 'Security dashboard ready. All systems monitored.',
         'Data Scientist': 'Analytics environment loaded. Ready for research.',
       }
-      
-      toast.success(welcomeMessages[userData.role as keyof typeof welcomeMessages] || 'Welcome back!')
-      
+      toast.success(welcomeMessages[userData.role] || 'Welcome back!')
+
     } catch (error) {
       toast.error('Invalid email or password. Please try again.')
       throw error

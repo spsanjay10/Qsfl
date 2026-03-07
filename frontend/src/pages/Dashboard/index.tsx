@@ -8,6 +8,7 @@ import ClientMap from '@/components/charts/ClientMap'
 import SecurityEvents from '@/components/SecurityEvents'
 import SystemControls from '@/components/SystemControls'
 import ConnectedClients from '@/components/ConnectedClients'
+import SHAPPanel from '@/components/SHAPPanel'
 
 import { useSocket } from '@/hooks/useSocket'
 import { getDashboardData } from '@/api/dashboard'
@@ -164,6 +165,11 @@ export default function Dashboard() {
       {/* Connected clients */}
       <motion.div variants={itemVariants}>
         <ConnectedClients data={data} />
+      </motion.div>
+
+      {/* SHAP Anomaly Explanations */}
+      <motion.div variants={itemVariants}>
+        <SHAPPanel data={data} />
       </motion.div>
 
       {/* Security events */}

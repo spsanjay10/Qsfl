@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import Plot from 'react-plotly.js'
+import type Plotly from 'plotly.js'
 
 interface AnomalyChartProps {
   data: any
@@ -9,7 +10,7 @@ export default function AnomalyChart({ data }: AnomalyChartProps) {
   const plotData = useMemo(() => {
     if (!data?.metrics?.anomaly_scores) return []
 
-    const traces = []
+    const traces: Plotly.Data[] = []
     const timestamps = data.metrics.timestamps || []
 
     // Threshold line
@@ -37,7 +38,7 @@ export default function AnomalyChart({ data }: AnomalyChartProps) {
             default: return '#6b7280'
           }
         }
-        
+
         const color = getClientColor(client.type)
         const clientTimestamps = timestamps.slice(-scores.length)
 
@@ -75,7 +76,7 @@ export default function AnomalyChart({ data }: AnomalyChartProps) {
     },
     showlegend: true,
     legend: {
-      orientation: 'h',
+      orientation: 'h' as const,
       y: -0.2,
     },
     margin: { t: 60, r: 40, b: 80, l: 60 },
@@ -88,7 +89,7 @@ export default function AnomalyChart({ data }: AnomalyChartProps) {
     responsive: true,
     displayModeBar: true,
     displaylogo: false,
-    modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d'],
+    modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d'] as Plotly.ModeBarDefaultButtons[],
   }
 
   return (

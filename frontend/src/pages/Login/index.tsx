@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { EyeIcon, EyeSlashIcon, ShieldCheckIcon, LockClosedIcon } from '@heroicons/react/24/outline'
+import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline'
 import toast from 'react-hot-toast'
 
 import { useAuth } from '@/hooks/useAuth'
@@ -136,7 +136,49 @@ export default function Login() {
               className="flex h-24 w-24 items-center justify-center rounded-3xl"
               style={{ background: 'linear-gradient(135deg, #0891b2, #7c3aed)' }}
             >
-              <ShieldCheckIcon className="h-12 w-12 text-white" />
+              <svg viewBox="0 0 100 100" className="h-14 w-14 text-white drop-shadow-lg">
+                <defs>
+                  <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="currentColor" stopOpacity="0.9" />
+                    <stop offset="100%" stopColor="currentColor" stopOpacity="0.4" />
+                  </linearGradient>
+                  <linearGradient id="nodeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#22d3ee" />
+                    <stop offset="100%" stopColor="#8b5cf6" />
+                  </linearGradient>
+                </defs>
+                {/* Outer Shield Hexagon */}
+                <path
+                  d="M50 5 L90 25 L90 75 L50 95 L10 75 L10 25 Z"
+                  fill="url(#shieldGrad)"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="opacity-20"
+                />
+                <path
+                  d="M50 12 L82 28 L82 72 L50 88 L18 72 L18 28 Z"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  className="opacity-40"
+                  strokeDasharray="4 4"
+                />
+                {/* Quantum Orbits */}
+                <ellipse cx="50" cy="50" rx="14" ry="30" fill="none" stroke="#22d3ee" strokeWidth="1.5" transform="rotate(30 50 50)" className="opacity-70" />
+                <ellipse cx="50" cy="50" rx="14" ry="30" fill="none" stroke="#8b5cf6" strokeWidth="1.5" transform="rotate(-30 50 50)" className="opacity-70" />
+                <ellipse cx="50" cy="50" rx="14" ry="30" fill="none" stroke="#4ade80" strokeWidth="1.5" transform="rotate(90 50 50)" className="opacity-70" />
+                {/* Central Core (Federated Learning Model) */}
+                <circle cx="50" cy="50" r="8" fill="url(#nodeGrad)">
+                  <animate attributeName="r" values="7; 9; 7" dur="2s" repeatCount="indefinite" />
+                </circle>
+                {/* Connected Nodes */}
+                <circle cx="50" cy="20" r="3" fill="#22d3ee" />
+                <circle cx="24" cy="65" r="3" fill="#8b5cf6" />
+                <circle cx="76" cy="65" r="3" fill="#4ade80" />
+                <path d="M50 20 L50 42" stroke="#22d3ee" strokeWidth="1" strokeDasharray="2 2" />
+                <path d="M24 65 L43 54" stroke="#8b5cf6" strokeWidth="1" strokeDasharray="2 2" />
+                <path d="M76 65 L57 54" stroke="#4ade80" strokeWidth="1" strokeDasharray="2 2" />
+              </svg>
             </motion.div>
           </motion.div>
 
@@ -198,7 +240,43 @@ export default function Login() {
               className="flex h-14 w-14 items-center justify-center rounded-2xl mb-4"
               style={{ background: 'linear-gradient(135deg, #0891b2, #7c3aed)', boxShadow: '0 0 30px rgba(6,182,212,0.4)' }}
             >
-              <ShieldCheckIcon className="h-7 w-7 text-white" />
+              <svg viewBox="0 0 100 100" className="h-8 w-8 text-white drop-shadow-lg">
+                <defs>
+                  <linearGradient id="shieldGradMob" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="currentColor" stopOpacity="0.9" />
+                    <stop offset="100%" stopColor="currentColor" stopOpacity="0.4" />
+                  </linearGradient>
+                  <linearGradient id="nodeGradMob" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#22d3ee" />
+                    <stop offset="100%" stopColor="#8b5cf6" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M50 5 L90 25 L90 75 L50 95 L10 75 L10 25 Z"
+                  fill="url(#shieldGradMob)"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="opacity-20"
+                />
+                <path
+                  d="M50 12 L82 28 L82 72 L50 88 L18 72 L18 28 Z"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  className="opacity-40"
+                  strokeDasharray="4 4"
+                />
+                <ellipse cx="50" cy="50" rx="14" ry="30" fill="none" stroke="#22d3ee" strokeWidth="1.5" transform="rotate(30 50 50)" className="opacity-70" />
+                <ellipse cx="50" cy="50" rx="14" ry="30" fill="none" stroke="#8b5cf6" strokeWidth="1.5" transform="rotate(-30 50 50)" className="opacity-70" />
+                <ellipse cx="50" cy="50" rx="14" ry="30" fill="none" stroke="#4ade80" strokeWidth="1.5" transform="rotate(90 50 50)" className="opacity-70" />
+                <circle cx="50" cy="50" r="8" fill="url(#nodeGradMob)" />
+                <circle cx="50" cy="20" r="3" fill="#22d3ee" />
+                <circle cx="24" cy="65" r="3" fill="#8b5cf6" />
+                <circle cx="76" cy="65" r="3" fill="#4ade80" />
+                <path d="M50 20 L50 42" stroke="#22d3ee" strokeWidth="1" strokeDasharray="2 2" />
+                <path d="M24 65 L43 54" stroke="#8b5cf6" strokeWidth="1" strokeDasharray="2 2" />
+                <path d="M76 65 L57 54" stroke="#4ade80" strokeWidth="1" strokeDasharray="2 2" />
+              </svg>
             </div>
             <h1 className="text-2xl font-bold gradient-text">QSFL-CAAD</h1>
           </div>
@@ -220,7 +298,6 @@ export default function Login() {
 
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-1">
-                <LockClosedIcon className="h-4 w-4 text-cyber-400" />
                 <h2 className="text-lg font-bold text-white">Secure Access</h2>
               </div>
               <p className="text-xs text-slate-500 ml-6">Sign in with your credentials to continue</p>

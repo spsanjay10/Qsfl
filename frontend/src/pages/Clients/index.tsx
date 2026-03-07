@@ -2,18 +2,11 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-  PlusIcon,
   MagnifyingGlassIcon,
-  FunnelIcon,
-  EllipsisVerticalIcon,
   UserPlusIcon,
   ShieldCheckIcon,
   ExclamationTriangleIcon,
-  TrashIcon,
-  PencilIcon,
 } from '@heroicons/react/24/outline'
-import { Menu, Transition } from '@headlessui/react'
-import { Fragment } from 'react'
 import toast from 'react-hot-toast'
 
 import PageHeader from '@/components/ui/PageHeader'
@@ -23,7 +16,6 @@ import ClientDetailsModal from '@/components/clients/ClientDetailsModal'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import { useSocket } from '@/hooks/useSocket'
 import { getClients, deleteClient } from '@/api/clients'
-import { cn } from '@/utils/cn'
 
 const CLIENT_TYPES = [
   { value: 'all', label: 'All Clients', color: 'gray' },
@@ -46,7 +38,6 @@ export default function Clients() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [selectedClient, setSelectedClient] = useState<any>(null)
   const [clientToDelete, setClientToDelete] = useState<any>(null)
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
 
   const queryClient = useQueryClient()
 
@@ -77,13 +68,13 @@ export default function Clients() {
   // Filter clients
   const filteredClients = Object.entries(clients).filter(([clientId, client]: [string, any]) => {
     const matchesSearch = clientId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         client.location?.city?.toLowerCase().includes(searchTerm.toLowerCase())
+      client.location?.city?.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesType = selectedType === 'all' || client.type === selectedType
-    const matchesStatus = selectedStatus === 'all' || 
-                         (selectedStatus === 'quarantined' && client.quarantined) ||
-                         (selectedStatus === 'active' && !client.quarantined && client.status === 'active') ||
-                         (selectedStatus === 'offline' && client.status === 'offline')
-    
+    const matchesStatus = selectedStatus === 'all' ||
+      (selectedStatus === 'quarantined' && client.quarantined) ||
+      (selectedStatus === 'active' && !client.quarantined && client.status === 'active') ||
+      (selectedStatus === 'offline' && client.status === 'offline')
+
     return matchesSearch && matchesType && matchesStatus
   })
 
@@ -142,173 +133,83 @@ export default function Clients() {
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700"
-        >
-          <div className="flex items-center">
-            <div className="flex-shrink-0">
-              <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
-                <UserPlusIcon className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              </div>
+        {[
+          { label: 'Total', value: stats.total, color: '#22d3ee', icon: UserPlusIcon, bg: 'rgba(6,182,212,0.08)', border: 'rgba(6,182,212,0.2)' },
+          { label: 'Honest', value: stats.honest, color: '#4ade80', icon: ShieldCheckIcon, bg: 'rgba(34,197,94,0.08)', border: 'rgba(34,197,94,0.2)' },
+          { label: 'Suspicious', value: stats.suspicious, color: '#fbbf24', icon: ExclamationTriangleIcon, bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.2)' },
+          { label: 'Malicious', value: stats.malicious, color: '#f87171', icon: ExclamationTriangleIcon, bg: 'rgba(239,68,68,0.08)', border: 'rgba(239,68,68,0.2)' },
+          { label: 'Quarantined', value: stats.quarantined, color: '#fb923c', icon: ExclamationTriangleIcon, bg: 'rgba(249,115,22,0.08)', border: 'rgba(249,115,22,0.2)' },
+          { label: 'Active', value: stats.active, color: '#a78bfa', icon: UserPlusIcon, bg: 'rgba(167,139,250,0.08)', border: 'rgba(167,139,250,0.2)' },
+        ].map((stat, i) => (
+          <motion.div
+            key={stat.label}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.06 }}
+            whileHover={{ y: -2 }}
+            className="relative rounded-2xl p-4 overflow-hidden"
+            style={{ background: stat.bg, border: `1px solid ${stat.border}` }}
+          >
+            <div className="absolute top-0 left-0 right-0 h-px"
+              style={{ background: `linear-gradient(90deg, transparent, ${stat.color}60, transparent)` }} />
+            <div className="p-2 rounded-xl w-fit mb-2" style={{ background: `${stat.color}18` }}>
+              <stat.icon className="h-4 w-4" style={{ color: stat.color }} />
             </div>
-            <div className="ml-3">
-              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Total</p>
-              <p className="text-lg font-semibold text-gray-900 dark:text-white">{stats.total}</p>
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700"
-        >
-          <div className="flex items-center">
-            <div className="flex-shrink-0">
-              <div className="w-8 h-8 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
-                <ShieldCheckIcon className="w-5 h-5 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
-            <div className="ml-3">
-              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Honest</p>
-              <p className="text-lg font-semibold text-gray-900 dark:text-white">{stats.honest}</p>
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700"
-        >
-          <div className="flex items-center">
-            <div className="flex-shrink-0">
-              <div className="w-8 h-8 bg-yellow-100 dark:bg-yellow-900 rounded-lg flex items-center justify-center">
-                <ExclamationTriangleIcon className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
-              </div>
-            </div>
-            <div className="ml-3">
-              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Suspicious</p>
-              <p className="text-lg font-semibold text-gray-900 dark:text-white">{stats.suspicious}</p>
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700"
-        >
-          <div className="flex items-center">
-            <div className="flex-shrink-0">
-              <div className="w-8 h-8 bg-red-100 dark:bg-red-900 rounded-lg flex items-center justify-center">
-                <ExclamationTriangleIcon className="w-5 h-5 text-red-600 dark:text-red-400" />
-              </div>
-            </div>
-            <div className="ml-3">
-              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Malicious</p>
-              <p className="text-lg font-semibold text-gray-900 dark:text-white">{stats.malicious}</p>
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700"
-        >
-          <div className="flex items-center">
-            <div className="flex-shrink-0">
-              <div className="w-8 h-8 bg-orange-100 dark:bg-orange-900 rounded-lg flex items-center justify-center">
-                <ExclamationTriangleIcon className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-              </div>
-            </div>
-            <div className="ml-3">
-              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Quarantined</p>
-              <p className="text-lg font-semibold text-gray-900 dark:text-white">{stats.quarantined}</p>
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700"
-        >
-          <div className="flex items-center">
-            <div className="flex-shrink-0">
-              <div className="w-8 h-8 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
-                <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-              </div>
-            </div>
-            <div className="ml-3">
-              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Active</p>
-              <p className="text-lg font-semibold text-gray-900 dark:text-white">{stats.active}</p>
-            </div>
-          </div>
-        </motion.div>
+            <p className="text-lg font-bold text-slate-100">{stat.value}</p>
+            <p className="text-[10px] text-slate-500 mt-0.5 font-medium uppercase tracking-wide">{stat.label}</p>
+          </motion.div>
+        ))}
       </div>
 
       {/* Filters and Search */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
+      <div className="rounded-2xl p-5" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           {/* Search */}
           <div className="relative flex-1 max-w-md">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
+              <MagnifyingGlassIcon className="h-4 w-4 text-slate-500" />
             </div>
             <input
               type="text"
               placeholder="Search clients..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="block w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+              className="input-cyber w-full pl-9 text-sm"
             />
           </div>
 
           {/* Filters */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center gap-3">
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="block w-full pl-3 pr-10 py-2 text-base border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent sm:text-sm rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="input-cyber text-sm"
             >
               {CLIENT_TYPES.map((type) => (
-                <option key={type.value} value={type.value}>
-                  {type.label}
-                </option>
+                <option key={type.value} value={type.value}>{type.label}</option>
               ))}
             </select>
 
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="block w-full pl-3 pr-10 py-2 text-base border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent sm:text-sm rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="input-cyber text-sm"
             >
               {CLIENT_STATUS.map((status) => (
-                <option key={status.value} value={status.value}>
-                  {status.label}
-                </option>
+                <option key={status.value} value={status.value}>{status.label}</option>
               ))}
             </select>
           </div>
         </div>
 
         {/* Results count */}
-        <div className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-          Showing {filteredClients.length} of {Object.keys(clients).length} clients
+        <div className="mt-3 text-xs text-slate-500">
+          Showing <span className="text-slate-300 font-semibold">{filteredClients.length}</span> of <span className="text-slate-300 font-semibold">{Object.keys(clients).length}</span> clients
         </div>
       </div>
 
       {/* Clients Grid */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <AnimatePresence>
           {filteredClients.map(([clientId, client], index) => (
             <motion.div

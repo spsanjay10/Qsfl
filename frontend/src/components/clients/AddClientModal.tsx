@@ -14,7 +14,6 @@ import {
   ExclamationTriangleIcon,
   ComputerDesktopIcon,
 } from '@heroicons/react/24/outline'
-import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
@@ -98,7 +97,7 @@ export default function AddClientModal({ isOpen, onClose }: AddClientModalProps)
   const [selectedType, setSelectedType] = useState(CLIENT_TYPES[0])
   const [selectedLocation, setSelectedLocation] = useState(PREDEFINED_LOCATIONS[0])
   const [selectedCapabilities, setSelectedCapabilities] = useState<string[]>([])
-  
+
   const queryClient = useQueryClient()
 
   const {
@@ -106,8 +105,6 @@ export default function AddClientModal({ isOpen, onClose }: AddClientModalProps)
     handleSubmit,
     formState: { errors, isSubmitting },
     reset,
-    setValue,
-    watch,
   } = useForm<ClientFormData>({
     resolver: zodResolver(clientSchema),
     defaultValues: {

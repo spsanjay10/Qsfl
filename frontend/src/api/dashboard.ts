@@ -28,27 +28,15 @@ export interface DashboardData {
   current_round: number
 }
 
-// Get dashboard data
+// Get dashboard data from backend
 export async function getDashboardData(): Promise<DashboardData> {
   try {
     const response = await api.get('/api/dashboard_data')
-    
-    // Merge with demo clients from localStorage
-    const demoClients = JSON.parse(localStorage.getItem('demo_clients') || '{}')
-    const mergedClients = { ...response.data.clients, ...demoClients }
-    
-    return {
-      ...response.data,
-      clients: mergedClients,
-    }
+    return response.data
   } catch (error) {
-    console.error('Failed to fetch dashboard data:', error)
-    
-    // Return demo data if API is not available
-    const demoClients = JSON.parse(localStorage.getItem('demo_clients') || '{}')
-    
+    console.warn('Backend unavailable — returning empty dashboard state')
     return {
-      clients: demoClients,
+      clients: {},
       metrics: {
         timestamps: [],
         anomaly_scores: {},

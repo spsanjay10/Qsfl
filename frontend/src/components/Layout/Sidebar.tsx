@@ -59,7 +59,31 @@ export default function Sidebar() {
               className="flex h-10 w-10 items-center justify-center rounded-xl"
               style={{ background: 'linear-gradient(135deg, #0891b2, #7c3aed)' }}
             >
-              <ShieldCheckIcon className="h-6 w-6 text-white" />
+              <svg viewBox="0 0 100 100" className="h-7 w-7 text-white drop-shadow-md">
+                <defs>
+                  <linearGradient id="shieldGradSidebar" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="currentColor" stopOpacity="0.9" />
+                    <stop offset="100%" stopColor="currentColor" stopOpacity="0.4" />
+                  </linearGradient>
+                  <linearGradient id="nodeGradSidebar" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#22d3ee" />
+                    <stop offset="100%" stopColor="#8b5cf6" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M50 5 L90 25 L90 75 L50 95 L10 75 L10 25 Z"
+                  fill="url(#shieldGradSidebar)"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="opacity-20"
+                />
+                <ellipse cx="50" cy="50" rx="14" ry="30" fill="none" stroke="#22d3ee" strokeWidth="1.5" transform="rotate(30 50 50)" className="opacity-70" />
+                <ellipse cx="50" cy="50" rx="14" ry="30" fill="none" stroke="#8b5cf6" strokeWidth="1.5" transform="rotate(-30 50 50)" className="opacity-70" />
+                <ellipse cx="50" cy="50" rx="14" ry="30" fill="none" stroke="#4ade80" strokeWidth="1.5" transform="rotate(90 50 50)" className="opacity-70" />
+                <circle cx="50" cy="50" r="8" fill="url(#nodeGradSidebar)">
+                  <animate attributeName="r" values="7; 9; 7" dur="2s" repeatCount="indefinite" />
+                </circle>
+              </svg>
             </motion.div>
             {/* Pulse ring */}
             <motion.div
