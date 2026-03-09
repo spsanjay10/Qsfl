@@ -26,16 +26,18 @@ class WorkingDashboard:
         
         # Dashboard data
         self.dashboard_data = {
+            'system_status': 'initializing',
+            'current_round': 0,
             'clients': {},
+            'global_model_accuracy': 0.10,
+            'accuracy_momentum': 0.15,
             'metrics': {
                 'timestamps': [],
+                'model_accuracy': [],
                 'anomaly_scores': {},
                 'reputation_scores': {},
-                'model_accuracy': [],
                 'security_events': []
             },
-            'system_status': 'stopped',
-            'current_round': 0
         }
         
         self.config = {
@@ -74,6 +76,10 @@ class WorkingDashboard:
                 'created_at': datetime.now().isoformat(),
                 'capabilities': ['High Performance Computing'] if client_type == 'honest' else [],
                 'description': f'Demo {client_type} client',
+                # Simulation State
+                'baseline_anomaly': float(np.random.uniform(0.05, 0.20)),
+                'current_drift': 0.0,
+                'active_attack': None
             }
     
     def setup_routes(self):
@@ -102,10 +108,6 @@ class WorkingDashboard:
                 return jsonify({'error': 'No SHAP data available yet. Start the system first.'}), 404
             return jsonify(shap_data)
 
-        @self.app.route('/')
-        def dashboard():
-            return render_template_string(DASHBOARD_HTML)
-        
         @self.app.route('/api/dashboard_data')
         def api_dashboard_data():
             return jsonify(self.dashboard_data)
@@ -161,7 +163,11 @@ class WorkingDashboard:
                     'created_at': datetime.now().isoformat(),
                     'last_update': datetime.now().isoformat(),
                     'model_accuracy': 0.0,
-                    'last_round': 0
+                    'last_round': 0,
+                    # Simulation State
+                    'baseline_anomaly': float(np.random.uniform(0.05, 0.20)),
+                    'current_drift': 0.0,
+                    'active_attack': None
                 }
                 
                 # Add client to dashboard data
@@ -334,8 +340,11 @@ class WorkingDashboard:
                 # Simulate attack on random malicious client
                 target_client = np.random.choice(malicious_clients)
                 
-                # Create high-severity security event
-                self.create_security_event(target_client, attack_type, 0.9)
+                # Assign the active attack state so the monitoring loop picks it up organically
+                self.dashboard_data['clients'][target_client]['active_attack'] = attack_type
+                
+                # Create initial warning
+                self.create_security_event(target_client, 'attack_initiated', 0.6)
                 
                 # Broadcast update
                 self.socketio.emit('dashboard_update', self.dashboard_data)
@@ -390,6 +399,8 @@ class WorkingDashboard:
         """Reset system state."""
         self.stop_monitoring()
         self.dashboard_data['current_round'] = 0
+        self.dashboard_data['global_model_accuracy'] = 0.10  # Start at ~10% (random guessing)
+        self.dashboard_data['accuracy_momentum'] = 0.15      # Initial learning rate
         
         # Reset metrics
         for key in ['timestamps', 'model_accuracy', 'security_events']:
@@ -399,19 +410,24 @@ class WorkingDashboard:
             self.dashboard_data['metrics']['anomaly_scores'][client_id] = []
             self.dashboard_data['metrics']['reputation_scores'][client_id] = []
         
-        # Reset client states
+        # Reset client states with stateful simulation memory
         for client_info in self.dashboard_data['clients'].values():
             client_info.update({
                 'reputation': 1.0,
                 'last_anomaly_score': 0.0,
                 'updates_sent': 0,
-                'quarantined': False
+                'quarantined': False,
+                # Simulation State
+                'baseline_anomaly': float(np.random.uniform(0.05, 0.20)),
+                'current_drift': 0.0,
+                'active_attack': None
             })
         
         self.broadcast_message("ðŸ”„ System reset completed", "info")
     
     def monitoring_loop(self):
         """Main monitoring loop."""
+        import traceback
         while self.monitoring_active:
             try:
                 self.dashboard_data['current_round'] += 1
@@ -420,25 +436,75 @@ class WorkingDashboard:
                 timestamp = datetime.now().isoformat()
                 self.dashboard_data['metrics']['timestamps'].append(timestamp)
                 
-                # Process each client
+                # 1. Update Global Model Accuracy (Logarithmic growth curve)
+                current_acc = self.dashboard_data.get('global_model_accuracy', 0.10)
+                momentum = self.dashboard_data.get('accuracy_momentum', 0.15)
+                
+                # Check if system is under active attack
+                active_attackers = sum(1 for c in self.dashboard_data['clients'].values() 
+                                     if c.get('active_attack') and not c.get('quarantined', False))
+                
+                if active_attackers > 0:
+                    # Model degrades under attack
+                    damage = active_attackers * np.random.uniform(0.02, 0.08)
+                    current_acc = max(0.10, current_acc - damage)
+                    momentum = max(0.01, momentum * 0.8) # Stalls learning
+                else:
+                    # Normal learning progression
+                    growth = momentum * (0.95 - current_acc) + np.random.uniform(-0.01, 0.02)
+                    current_acc = min(0.96, max(0.10, current_acc + growth))
+                    momentum = momentum * 0.98 # Taper off growth rate over time
+                
+                self.dashboard_data['global_model_accuracy'] = current_acc
+                self.dashboard_data['accuracy_momentum'] = momentum
+                self.dashboard_data['metrics']['model_accuracy'].append(current_acc)
+                
+                # 2. Process each client
                 for client_id, client_info in self.dashboard_data['clients'].items():
                     if client_info['quarantined']:
                         continue
                     
-                    # Generate anomaly score based on client type
-                    if client_info['type'] == 'malicious' and round_number > 10:
-                        anomaly_score = np.random.uniform(0.7, 0.95)
-                        if anomaly_score > 0.8:
-                            self.create_security_event(client_id, 'high_anomaly', anomaly_score)
-                    else:
-                        anomaly_score = np.random.uniform(0.0, 0.4)
+                    # Ensure state memory exists (for clients added mid-run)
+                    if 'baseline_anomaly' not in client_info:
+                        client_info['baseline_anomaly'] = float(np.random.uniform(0.05, 0.20))
+                        client_info['current_drift'] = 0.0
+                        client_info['active_attack'] = None
                     
-                    client_info['last_anomaly_score'] = anomaly_score
+                    is_active_attacker = bool(client_info.get('active_attack'))
+                    
+                    if is_active_attacker:
+                        # Attacker anomaly score spikes rapidly but organically
+                        client_info['current_drift'] += np.random.uniform(0.1, 0.3)
+                        anomaly_score = min(0.98, client_info['baseline_anomaly'] + client_info['current_drift'])
+                    elif client_info['type'] == 'malicious' and round_number > 10 and np.random.random() < 0.1:
+                        # Organic attack starts (10% chance per round for malicious clients not yet attacking)
+                        client_info['active_attack'] = np.random.choice(['model_poisoning', 'label_flipping', 'backdoor'])
+                        client_info['current_drift'] += np.random.uniform(0.1, 0.2)
+                        anomaly_score = client_info['baseline_anomaly'] + client_info['current_drift']
+                        self.broadcast_message(f"âš ï¸  Suspicious behavior detected from {client_id}", "warning")
+                    else:
+                        # Honest client / Dormant malicious: Slow random drift around baseline
+                        drift = np.random.uniform(-0.05, 0.05)
+                        client_info['current_drift'] = max(-0.1, min(0.1, client_info['current_drift'] + drift * 0.2))
+                        anomaly_score = max(0.0, min(0.4, client_info['baseline_anomaly'] + client_info['current_drift'] + np.random.uniform(-0.02, 0.02)))
+                    
+                    # Check for quarantine threshold
+                    if anomaly_score > self.config['anomaly_threshold']:
+                        attack_type = client_info.get('active_attack', 'high_anomaly')
+                        self.create_security_event(client_id, attack_type, anomaly_score)
+                        
+                        # Once caught, quarantine the attacker
+                        if anomaly_score > 0.85:
+                            client_info['quarantined'] = True
+                            client_info['active_attack'] = None # Neutralize
+                            self.broadcast_message(f"ðŸš¨ Client {client_id} quarantined by CAAD Isolation Forest!", "danger")
+                    
+                    client_info['last_anomaly_score'] = float(anomaly_score)
                     client_info['updates_sent'] += 1
                     client_info['last_round'] = round_number
                     client_info['last_update'] = timestamp
 
-                    # â”€â”€â”€ Generate SHAP explanation for anomalous clients â”€â”€â”€
+                    # 3. Generate Correlated SHAP explanations for anomalous clients
                     SHAP_FEATURES = [
                         'weight_mean', 'weight_variance', 'weight_std',
                         'gradient_l2_norm', 'gradient_l1_norm',
@@ -447,51 +513,69 @@ class WorkingDashboard:
                         'skewness', 'kurtosis', 'param_count_ratio',
                     ]
                     if anomaly_score > self.config['anomaly_threshold']:
-                        # High-anomaly clients: features that drive the score up
-                        shap_values = {}
-                        for feat in SHAP_FEATURES:
-                            if feat in ('gradient_l2_norm', 'weight_variance', 'skewness', 'kurtosis'):
-                                shap_values[feat] = float(np.random.uniform(0.08, 0.25))
-                            elif feat in ('weight_mean', 'layer_norm_mean'):
-                                shap_values[feat] = float(np.random.uniform(-0.12, -0.03))
-                            else:
-                                shap_values[feat] = float(np.random.uniform(-0.06, 0.06))
+                        shap_values = {feat: float(np.random.uniform(0.0, 0.05)) for feat in SHAP_FEATURES}
+                        
+                        attack_type = client_info.get('active_attack', '')
+                        
+                        if attack_type == 'model_poisoning' or attack_type == 'gradient_poisoning':
+                            # Massive gradient magnitudes
+                            shap_values['gradient_l2_norm'] = float(np.random.uniform(0.3, 0.6))
+                            shap_values['weight_variance'] = float(np.random.uniform(0.2, 0.4))
+                            shap_values['weight_std'] = float(np.random.uniform(0.15, 0.3))
+                        elif attack_type == 'label_flipping':
+                            # Distribution shifts but standard magnitudes
+                            shap_values['skewness'] = float(np.random.uniform(0.3, 0.5))
+                            shap_values['kurtosis'] = float(np.random.uniform(0.25, 0.45))
+                            shap_values['layer_norm_std'] = float(np.random.uniform(0.15, 0.3))
+                        elif attack_type == 'backdoor':
+                            # Subtle sparsity/activation pattern shifts
+                            shap_values['sparsity_ratio'] = float(np.random.uniform(0.25, 0.5))
+                            shap_values['zero_weight_ratio'] = float(np.random.uniform(0.2, 0.4))
+                            shap_values['weight_mean'] = float(np.random.uniform(0.15, 0.3))
+                        else:
+                            # Generic anomaly
+                            shap_values['gradient_l2_norm'] = float(np.random.uniform(0.15, 0.3))
+                            shap_values['weight_variance'] = float(np.random.uniform(0.1, 0.25))
+                            shap_values['skewness'] = float(np.random.uniform(0.1, 0.2))
+                        
+                        # Normalize so sum is exactly the anomaly score minus base
+                        base_val = sum(shap_values.values())
+                        target_val = anomaly_score - 0.1 # Target sum for SHAP values
+                        if base_val > 0: # Avoid division by zero
+                            shap_values = {k: v * (target_val / base_val) for k, v in shap_values.items()}
+                        
                         client_info['shap_explanation'] = {
                             'features': shap_values,
                             'anomaly_score': anomaly_score,
                             'timestamp': timestamp,
-                            'explanation': f"Client flagged: high gradient norm and weight variance indicate {client_info['type']} behavior.",
+                            'explanation': f"Client flagged: {str(attack_type).replace('_', ' ')} detected. Key indicators: {', '.join([f for f, v in shap_values.items() if v > 0.1])}.",
                         }
                     elif anomaly_score > 0.2:
                         # Moderate-anomaly clients: mild SHAP values
-                        shap_values = {}
-                        for feat in SHAP_FEATURES:
-                            shap_values[feat] = float(np.random.uniform(-0.05, 0.07))
+                        shap_values = {feat: float(np.random.uniform(0.01, 0.04)) for feat in SHAP_FEATURES}
                         client_info['shap_explanation'] = {
                             'features': shap_values,
                             'anomaly_score': anomaly_score,
                             'timestamp': timestamp,
-                            'explanation': "Minor statistical deviations detected. Monitoring for escalation.",
+                            'explanation': "Minor statistical deviation observed. Monitoring.",
                         }
                     else:
                         # Clean clients: mostly negative SHAP (contributing to low score)
-                        shap_values = {}
-                        for feat in SHAP_FEATURES:
-                            shap_values[feat] = float(np.random.uniform(-0.08, 0.02))
+                        shap_values = {feat: float(np.random.uniform(-0.08, 0.02)) for feat in SHAP_FEATURES}
                         client_info['shap_explanation'] = {
                             'features': shap_values,
                             'anomaly_score': anomaly_score,
                             'timestamp': timestamp,
                             'explanation': "All model update statistics are within normal bounds.",
                         }
-
+                    
                     # Update reputation
                     if anomaly_score > self.config['anomaly_threshold']:
                         client_info['reputation'] *= 0.85
                         if client_info['reputation'] < 0.3:
                             client_info['quarantined'] = True
                             self.create_security_event(client_id, 'quarantine', anomaly_score)
-                            self.broadcast_message(f"âš ï¸ Client {client_id} quarantined", "warning")
+                            self.broadcast_message(f"⚠️ Client {client_id} quarantined", "warning")
                     else:
                         client_info['reputation'] = min(1.0, client_info['reputation'] * 1.005)
                     

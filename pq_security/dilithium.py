@@ -35,9 +35,9 @@ class DilithiumSigner(IDigitalSignature):
             raise ValueError(f"Unsupported security level: {security_level}")
     
     def _check_pqcrypto_availability(self) -> bool:
-        """Check if pqcrypto library is available."""
+        """Check if pqcrypto ML-DSA library is available."""
         try:
-            import pqcrypto.sign.dilithium3
+            import pqcrypto.sign.ml_dsa_65  # ML-DSA-65 == Dilithium-3 (NIST standard name)
             return True
         except ImportError:
             return False
@@ -101,44 +101,51 @@ class DilithiumSigner(IDigitalSignature):
             return False
     
     def _generate_keypair_real(self) -> Tuple[bytes, bytes]:
-        """Generate keypair using real pqcrypto library."""
+        """Generate keypair using real pqcrypto ML-DSA library.
+        
+        ML-DSA-44/65/87 are the finalized NIST standard names for Dilithium-2/3/5.
+        Returns (public_key, secret_key).
+        """
         if self.security_level == 2:
-            import pqcrypto.sign.dilithium2
-            return pqcrypto.sign.dilithium2.keypair()
+            from pqcrypto.sign import ml_dsa_44
+            return ml_dsa_44.generate_keypair()
         elif self.security_level == 3:
-            import pqcrypto.sign.dilithium3
-            return pqcrypto.sign.dilithium3.keypair()
+            from pqcrypto.sign import ml_dsa_65
+            return ml_dsa_65.generate_keypair()
         elif self.security_level == 5:
-            import pqcrypto.sign.dilithium5
-            return pqcrypto.sign.dilithium5.keypair()
+            from pqcrypto.sign import ml_dsa_87
+            return ml_dsa_87.generate_keypair()
     
     def _sign_real(self, message: bytes, private_key: bytes) -> bytes:
-        """Sign using real pqcrypto library."""
+        """Sign using real pqcrypto ML-DSA library.
+        
+        API: sign(secret_key, message) → signature bytes.
+        """
         if self.security_level == 2:
-            import pqcrypto.sign.dilithium2
-            return pqcrypto.sign.dilithium2.sign(message, private_key)
+            from pqcrypto.sign import ml_dsa_44
+            return ml_dsa_44.sign(private_key, message)
         elif self.security_level == 3:
-            import pqcrypto.sign.dilithium3
-            return pqcrypto.sign.dilithium3.sign(message, private_key)
+            from pqcrypto.sign import ml_dsa_65
+            return ml_dsa_65.sign(private_key, message)
         elif self.security_level == 5:
-            import pqcrypto.sign.dilithium5
-            return pqcrypto.sign.dilithium5.sign(message, private_key)
+            from pqcrypto.sign import ml_dsa_87
+            return ml_dsa_87.sign(private_key, message)
     
     def _verify_real(self, message: bytes, signature: bytes, public_key: bytes) -> bool:
-        """Verify using real pqcrypto library."""
+        """Verify using real pqcrypto ML-DSA library.
+        
+        API: verify(public_key, message, signature) → bool.
+        """
         try:
             if self.security_level == 2:
-                import pqcrypto.sign.dilithium2
-                pqcrypto.sign.dilithium2.open(signature, public_key)
-                return True
+                from pqcrypto.sign import ml_dsa_44
+                return ml_dsa_44.verify(public_key, message, signature)
             elif self.security_level == 3:
-                import pqcrypto.sign.dilithium3
-                pqcrypto.sign.dilithium3.open(signature, public_key)
-                return True
+                from pqcrypto.sign import ml_dsa_65
+                return ml_dsa_65.verify(public_key, message, signature)
             elif self.security_level == 5:
-                import pqcrypto.sign.dilithium5
-                pqcrypto.sign.dilithium5.open(signature, public_key)
-                return True
+                from pqcrypto.sign import ml_dsa_87
+                return ml_dsa_87.verify(public_key, message, signature)
         except Exception:
             return False
     
@@ -261,21 +268,53 @@ class DilithiumSigner(IDigitalSignature):
     
     def get_signature_size(self) -> int:
         """Get expected signature size for current security level."""
+        if not self.is_simulation_mode:
+            # Return authoritative NIST ML-DSA sizes from pqcrypto constants
+            # ML-DSA-44: 2420, ML-DSA-65: 3293, ML-DSA-87: 4627
+            if self.security_level == 2:
+                from pqcrypto.sign import ml_dsa_44
+                return ml_dsa_44.SIGNATURE_SIZE
+            elif self.security_level == 3:
+                from pqcrypto.sign import ml_dsa_65
+                return ml_dsa_65.SIGNATURE_SIZE
+            elif self.security_level == 5:
+                from pqcrypto.sign import ml_dsa_87
+                return ml_dsa_87.SIGNATURE_SIZE
+        # Simulation mode: computed approximation + 64-byte verification prefix
         params = self._params[self.security_level]
         base_size = 32 + params['l'] * 640 + 80 + params['k']
-        
-        if self.is_simulation_mode:
-            # Add verification data size
-            return base_size + 64
-        else:
-            return base_size
+        return base_size + 64
     
     def get_public_key_size(self) -> int:
         """Get expected public key size for current security level."""
+        if not self.is_simulation_mode:
+            # ML-DSA-44: 1312, ML-DSA-65: 1952, ML-DSA-87: 2592
+            if self.security_level == 2:
+                from pqcrypto.sign import ml_dsa_44
+                return ml_dsa_44.PUBLIC_KEY_SIZE
+            elif self.security_level == 3:
+                from pqcrypto.sign import ml_dsa_65
+                return ml_dsa_65.PUBLIC_KEY_SIZE
+            elif self.security_level == 5:
+                from pqcrypto.sign import ml_dsa_87
+                return ml_dsa_87.PUBLIC_KEY_SIZE
+        # Simulation mode
         params = self._params[self.security_level]
         return 32 + params['k'] * 320
     
     def get_private_key_size(self) -> int:
         """Get expected private key size for current security level."""
+        if not self.is_simulation_mode:
+            # ML-DSA-44: 2528, ML-DSA-65: 4032, ML-DSA-87: 4896
+            if self.security_level == 2:
+                from pqcrypto.sign import ml_dsa_44
+                return ml_dsa_44.SECRET_KEY_SIZE
+            elif self.security_level == 3:
+                from pqcrypto.sign import ml_dsa_65
+                return ml_dsa_65.SECRET_KEY_SIZE
+            elif self.security_level == 5:
+                from pqcrypto.sign import ml_dsa_87
+                return ml_dsa_87.SECRET_KEY_SIZE
+        # Simulation mode
         params = self._params[self.security_level]
         return 32 + 32 + 32 + params['l'] * 32 + params['k'] * 32 + params['k'] * 416

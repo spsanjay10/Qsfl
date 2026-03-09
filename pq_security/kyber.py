@@ -35,9 +35,9 @@ class KyberKeyExchange(IKeyExchange):
             raise ValueError(f"Unsupported security level: {security_level}")
     
     def _check_pqcrypto_availability(self) -> bool:
-        """Check if pqcrypto library is available."""
+        """Check if pqcrypto ML-KEM library is available."""
         try:
-            import pqcrypto.kem.kyber768
+            import pqcrypto.kem.ml_kem_768  # ML-KEM-768 == Kyber-768 (NIST standard name)
             return True
         except ImportError:
             return False
@@ -83,40 +83,51 @@ class KyberKeyExchange(IKeyExchange):
             return self._decapsulate_simulation(ciphertext, private_key)
     
     def _generate_keypair_real(self) -> Tuple[bytes, bytes]:
-        """Generate keypair using real pqcrypto library."""
+        """Generate keypair using real pqcrypto ML-KEM library.
+        
+        ML-KEM-512/768/1024 are the finalized NIST standard names for Kyber-512/768/1024.
+        Returns (public_key, secret_key) matching the rest of the system's convention.
+        """
         if self.security_level == 2:
-            import pqcrypto.kem.kyber512
-            return pqcrypto.kem.kyber512.keypair()
+            from pqcrypto.kem import ml_kem_512
+            return ml_kem_512.generate_keypair()
         elif self.security_level == 3:
-            import pqcrypto.kem.kyber768
-            return pqcrypto.kem.kyber768.keypair()
+            from pqcrypto.kem import ml_kem_768
+            return ml_kem_768.generate_keypair()
         elif self.security_level == 4:
-            import pqcrypto.kem.kyber1024
-            return pqcrypto.kem.kyber1024.keypair()
+            from pqcrypto.kem import ml_kem_1024
+            return ml_kem_1024.generate_keypair()
     
     def _encapsulate_real(self, public_key: bytes) -> Tuple[bytes, bytes]:
-        """Encapsulate using real pqcrypto library."""
+        """Encapsulate using real pqcrypto ML-KEM library.
+        
+        Returns (ciphertext, shared_secret). The shared secret is 32 bytes (256-bit).
+        """
         if self.security_level == 2:
-            import pqcrypto.kem.kyber512
-            return pqcrypto.kem.kyber512.enc(public_key)
+            from pqcrypto.kem import ml_kem_512
+            return ml_kem_512.encrypt(public_key)
         elif self.security_level == 3:
-            import pqcrypto.kem.kyber768
-            return pqcrypto.kem.kyber768.enc(public_key)
+            from pqcrypto.kem import ml_kem_768
+            return ml_kem_768.encrypt(public_key)
         elif self.security_level == 4:
-            import pqcrypto.kem.kyber1024
-            return pqcrypto.kem.kyber1024.enc(public_key)
+            from pqcrypto.kem import ml_kem_1024
+            return ml_kem_1024.encrypt(public_key)
     
     def _decapsulate_real(self, ciphertext: bytes, private_key: bytes) -> bytes:
-        """Decapsulate using real pqcrypto library."""
+        """Decapsulate using real pqcrypto ML-KEM library.
+        
+        Returns the 32-byte shared secret.
+        Note: pqcrypto ML-KEM decrypt API is decrypt(secret_key, ciphertext).
+        """
         if self.security_level == 2:
-            import pqcrypto.kem.kyber512
-            return pqcrypto.kem.kyber512.dec(ciphertext, private_key)
+            from pqcrypto.kem import ml_kem_512
+            return ml_kem_512.decrypt(private_key, ciphertext)
         elif self.security_level == 3:
-            import pqcrypto.kem.kyber768
-            return pqcrypto.kem.kyber768.dec(ciphertext, private_key)
+            from pqcrypto.kem import ml_kem_768
+            return ml_kem_768.decrypt(private_key, ciphertext)
         elif self.security_level == 4:
-            import pqcrypto.kem.kyber1024
-            return pqcrypto.kem.kyber1024.dec(ciphertext, private_key)
+            from pqcrypto.kem import ml_kem_1024
+            return ml_kem_1024.decrypt(private_key, ciphertext)
     
     def _generate_keypair_simulation(self) -> Tuple[bytes, bytes]:
         """Generate keypair using simulation based on NIST specifications."""
